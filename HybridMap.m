@@ -15,7 +15,7 @@ n_ref = 2500; % rpm
 
 SpeedMin = 0;               % [rpm]
 SpeedMax = 5000;             % [rpm]
-SpeedStep = 1000;             % [rpm]
+SpeedStep = 500;             % [rpm]
 IPeakLimit = 190;          % [A]
 IfLimit = 6.4;              % [A]
 
@@ -311,7 +311,7 @@ VdContour = Rs*IdGrid - OmegaElectricalMax*PsiQContour;
 VqContour = Rs*IqGrid + OmegaElectricalMax*PsiDContour;
 VoltageContour = hypot(VdContour,VqContour);
 VoltageContour(hypot(IdGrid,IqGrid) > IPeakLimit) = NaN;
-VoltageLimitHandle = contour(...
+[~,VoltageLimitHandle] = contour(...
     IdGrid,...
     IqGrid,...
     VoltageContour,...
