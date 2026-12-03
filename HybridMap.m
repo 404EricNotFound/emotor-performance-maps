@@ -10,6 +10,7 @@ Rf  = 11.48;              % [Ohm]
 PolePairs = 4;
 n_ref = 2500; % rpm
 IPeakLimit = 500;          % [A]
+IfLimit = 10;              % [A]
 
 %% Load Flux Map
 
@@ -123,7 +124,7 @@ PsiQFcn = scatteredInterpolant(...
 %% Current Limits
 
 IfMin = min(Map.DCFieldCurrent);
-IfMax = max(Map.DCFieldCurrent);
+IfMax = min(max(Map.DCFieldCurrent),IfLimit);
 
 IdMin = min(Map.Id);
 IdMax = max(Map.Id);
@@ -267,6 +268,30 @@ MaximumTorqueBySpeed = sortrows(ResultsSorted(MaximumRows,:),...
 figure
 
 hold on
+IdContour = linspace(IdMin,IdMax,150);
+IqContour = linspace(IqMin,IqMax,150);
+[IdGrid,IqGrid] = meshgrid(IdContour,IqContour);
+TorqueContour = TorqueFcn(...
+    IfLimit*ones(size(IdGrid)),...
+    IdGrid,...
+    IqGrid);
+FiniteTorqueContour = TorqueContour(isfinite(TorqueContour));
+
+if ~isempty(FiniteTorqueContour)
+    MaximumContourLevel = 50*floor(max(FiniteTorqueContour)/50);
+
+    if MaximumContourLevel >= 50
+        TorqueContourLevels = 0:50:MaximumContourLevel;
+        [ContourMatrix,ContourHandle] = contour(...
+            IdGrid,...
+            IqGrid,...
+            TorqueContour,...
+            TorqueContourLevels,...
+            'k');
+        clabel(ContourMatrix,ContourHandle,'FontSize',8)
+    end
+end
+
 scatter(...
     MaximumTorqueBySpeed.IdRef,...
     MaximumTorqueBySpeed.IqRef,...
@@ -283,7 +308,7 @@ plot(...
 
 xlabel('Id [A]')
 ylabel('Iq [A]')
-title('Maximum Torque Points in the Id-Iq Plane')
+title(sprintf('Maximum Torque Points and Torque Isolines (If = %.1f A)',IfLimit))
 grid on
 axis equal
 hold off
