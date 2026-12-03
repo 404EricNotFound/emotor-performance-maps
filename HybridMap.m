@@ -9,6 +9,7 @@ Rs  = 40.9e-3;            % [Ohm]
 Rf  = 11.48;              % [Ohm]
 PolePairs = 4;
 n_ref = 2500; % rpm
+IPeakLimit = 500;          % [A]
 
 %% Load Flux Map
 
@@ -187,7 +188,8 @@ for SpeedRPM = SpeedVector
             TorqueFcn,...
             PsiDFcn,...
             PsiQFcn,...
-            Rs);
+            Rs,...
+            IPeakLimit);
 
         try
 

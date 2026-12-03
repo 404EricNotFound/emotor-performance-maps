@@ -6,7 +6,8 @@ function [c,ceq] = ConstraintMTPLT( ...
     TorqueFcn,...
     PsiDFcn,...
     PsiQFcn,...
-    Rs)
+    Rs,...
+    IPeakLimit)
 
 IfRef = x(1);
 IdRef = x(2);
@@ -29,8 +30,10 @@ Vd = Rs*IdRef - OmegaElectrical*PsiQ;
 Vq = Rs*IqRef + OmegaElectrical*PsiD;
 
 VoltagePeak = hypot(Vd,Vq);
+IPeak = hypot(IdRef,IqRef);
 
-c = VoltagePeak - VoltageLimit;
+c = [VoltagePeak - VoltageLimit
+     IPeak - IPeakLimit];
 
 ceq = Torque - TorqueRequest;
 
