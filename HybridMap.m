@@ -48,6 +48,7 @@ Torque.AvgTorque = Torque.AvgTorque/1000;
 %% Load Core Loss Map
 
 Core = readtable('CoreLossMap.csv');
+Core = Core(Core.Time >= 5 & Core.Time <= 6,:);
 
 Core = groupsummary(Core,...
     {'DCFieldCurrent','Id','Iq'},...
