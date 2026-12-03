@@ -14,7 +14,7 @@ n_ref = 2500; % rpm
 
 SpeedMin = 0;               % [rpm]
 SpeedMax = 5000;             % [rpm]
-SpeedStep = 250;             % [rpm]
+SpeedStep = 1000;             % [rpm]
 IPeakLimit = 190;          % [A]
 IfLimit = 6.4;              % [A]
 
@@ -281,6 +281,7 @@ TorqueContour = TorqueFcn(...
     IfMax*ones(size(IdGrid)),...
     IdGrid,...
     IqGrid);
+TorqueContour(hypot(IdGrid,IqGrid) > IPeakLimit) = NaN;
 FiniteTorqueContour = TorqueContour(isfinite(TorqueContour));
 
 if ~isempty(FiniteTorqueContour)
@@ -317,7 +318,9 @@ ylabel('Iq [A]')
 title(sprintf('Maximum Torque Points and Torque Isolines (If = %.1f A)',IfMax))
 grid on
 axis equal
-caxis([0 IfLimit])
+ylim([-IPeakLimit IPeakLimit])
+xlim([-IPeakLimit IPeakLimit])
+clim([0 IfMax])
 hold off
 
 cb = colorbar;
