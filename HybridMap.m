@@ -9,8 +9,14 @@ Rs  = 40.9e-3;            % [Ohm]
 Rf  = 11.48;              % [Ohm]
 PolePairs = 4;
 n_ref = 2500; % rpm
-IPeakLimit = 500;          % [A]
-IfLimit = 10;              % [A]
+
+%% Simulation Parameters
+
+SpeedMin = 0;               % [rpm]
+SpeedMax = 5000;             % [rpm]
+SpeedStep = 250;             % [rpm]
+IPeakLimit = 190;          % [A]
+IfLimit = 6.4;              % [A]
 
 %% Load Flux Map
 
@@ -137,7 +143,7 @@ UpperBounds = [IfMax IdMax IqMax];
 
 %% Operating Points
 
-SpeedVector = 0:250:5000;
+SpeedVector = SpeedMin:SpeedStep:SpeedMax;
 
 TorqueVector = 0:5:floor(max(Map.AvgTorque));
 
@@ -272,7 +278,7 @@ IdContour = linspace(IdMin,IdMax,150);
 IqContour = linspace(IqMin,IqMax,150);
 [IdGrid,IqGrid] = meshgrid(IdContour,IqContour);
 TorqueContour = TorqueFcn(...
-    IfLimit*ones(size(IdGrid)),...
+    IfMax*ones(size(IdGrid)),...
     IdGrid,...
     IqGrid);
 FiniteTorqueContour = TorqueContour(isfinite(TorqueContour));
@@ -308,9 +314,10 @@ plot(...
 
 xlabel('Id [A]')
 ylabel('Iq [A]')
-title(sprintf('Maximum Torque Points and Torque Isolines (If = %.1f A)',IfLimit))
+title(sprintf('Maximum Torque Points and Torque Isolines (If = %.1f A)',IfMax))
 grid on
 axis equal
+caxis([0 IfLimit])
 hold off
 
 cb = colorbar;
