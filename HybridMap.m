@@ -19,6 +19,17 @@ SpeedStep = 500;             % [rpm]
 IPeakLimit = 190;          % [A]
 IfLimit = 6.4;              % [A]
 
+validateattributes(SpeedMin,{'numeric'},{'scalar','real','finite','nonnegative'})
+validateattributes(SpeedMax,{'numeric'},{'scalar','real','finite','nonnegative'})
+validateattributes(SpeedStep,{'numeric'},{'scalar','real','finite','positive'})
+validateattributes(IPeakLimit,{'numeric'},{'scalar','real','finite','positive'})
+validateattributes(IfLimit,{'numeric'},{'scalar','real','finite','nonnegative'})
+
+if SpeedMax < SpeedMin
+    error('HybridMap:InvalidSpeedRange',...
+        'SpeedMax must be greater than or equal to SpeedMin.')
+end
+
 %% Load Flux Map
 
 Flux = readtable('FluxMap.csv');
@@ -158,7 +169,9 @@ Options = optimoptions(...
 
 %% Storage
 
-Results = [];
+Results = nan(numel(SpeedVector)*numel(TorqueVector),7);
+ResultCount = 0;
+NonConvergedCount = 0;
 
 %% Initial Guess
 
@@ -171,7 +184,7 @@ InitialGuess = [ ...
 
 for SpeedRPM = SpeedVector
 
-    SpeedRatio = SpeedRPM/2500;
+    SpeedRatio = SpeedRPM/n_ref;
     OmegaMechanical = 2*pi*SpeedRPM/60;
     OmegaElectrical = PolePairs * OmegaMechanical;
 
@@ -197,52 +210,57 @@ for SpeedRPM = SpeedVector
             Rs,...
             IPeakLimit);
 
-        try
+        [Solution,TotalLoss,ExitFlag] = fmincon(...
+            LossFunction,...
+            InitialGuess,...
+            [],[],[],[],...
+            LowerBounds,...
+            UpperBounds,...
+            ConstraintFunction,...
+            Options);
 
-            [Solution,TotalLoss,ExitFlag] = fmincon(...
-                LossFunction,...
-                InitialGuess,...
-                [],[],[],[],...
-                LowerBounds,...
-                UpperBounds,...
-                ConstraintFunction,...
-                Options);
-
-            if ExitFlag <= 0
-                continue
-            end
-
-            IfRef = Solution(1);
-            IdRef = Solution(2);
-            IqRef = Solution(3);
-
-            TorqueRef = TorqueFcn(IfRef,IdRef,IqRef);
-
-            PsiD = PsiDFcn(IfRef,IdRef,IqRef);
-            PsiQ = PsiQFcn(IfRef,IdRef,IqRef);
-
-            Vd = Rs*IdRef - OmegaElectrical*PsiQ;
-            Vq = Rs*IqRef + OmegaElectrical*PsiD;
-
-            VoltagePeak = hypot(Vd,Vq);
-
-            Results = [Results;
-                SpeedRPM ...
-                TorqueRef ...
-                IfRef ...
-                IdRef ...
-                IqRef ...
-                TotalLoss ...
-                VoltagePeak];
-
-            InitialGuess = Solution;
-
-        catch
-
+        if ExitFlag <= 0
+            NonConvergedCount = NonConvergedCount + 1;
+            continue
         end
+
+        IfRef = Solution(1);
+        IdRef = Solution(2);
+        IqRef = Solution(3);
+
+        TorqueRef = TorqueFcn(IfRef,IdRef,IqRef);
+
+        PsiD = PsiDFcn(IfRef,IdRef,IqRef);
+        PsiQ = PsiQFcn(IfRef,IdRef,IqRef);
+
+        Vd = Rs*IdRef - OmegaElectrical*PsiQ;
+        Vq = Rs*IqRef + OmegaElectrical*PsiD;
+
+        VoltagePeak = hypot(Vd,Vq);
+
+        ResultCount = ResultCount + 1;
+        Results(ResultCount,:) = [ ...
+            SpeedRPM ...
+            TorqueRef ...
+            IfRef ...
+            IdRef ...
+            IqRef ...
+            TotalLoss ...
+            VoltagePeak];
+
+        InitialGuess = Solution;
 
     end
 
+end
+
+Results = Results(1:ResultCount,:);
+fprintf('Converged operating points: %d; non-converged: %d\n',...
+    ResultCount,NonConvergedCount)
+
+if ResultCount == 0
+    error('HybridMap:NoConvergedPoints',...
+        'No operating points converged; no result table or plots were generated.')
 end
 
 %% Convert to Table
@@ -324,14 +342,14 @@ MaximumTorqueHandle = scatter(...
     MaximumTorqueBySpeed.IqRef,...
     50,...
     MaximumTorqueBySpeed.IfRef,...
-    'filled')
+    'filled');
 
 ThetaLimit = linspace(0,2*pi,500);
 CurrentLimitHandle = plot(...
     IPeakLimit*cos(ThetaLimit),...
     IPeakLimit*sin(ThetaLimit),...
     'k--',...
-    'LineWidth',1)
+    'LineWidth',1);
 
 xlabel('Id [A]')
 ylabel('Iq [A]')
