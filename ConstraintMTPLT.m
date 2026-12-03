@@ -18,10 +18,10 @@ Torque = TorqueFcn(IfRef,IdRef,IqRef);
 PsiD = PsiDFcn(IfRef,IdRef,IqRef);
 PsiQ = PsiQFcn(IfRef,IdRef,IqRef);
 
-if any(isnan([Torque PsiD PsiQ]))
+if ~all(isfinite([Torque PsiD PsiQ]))
 
-    c = 1;
-    ceq = 0;
+    c = [1;1];
+    ceq = 1;
     return
 
 end
