@@ -1,0 +1,37 @@
+function [c,ceq] = ConstraintMTPLT( ...
+    x,...
+    TorqueRequest,...
+    OmegaElectrical,...
+    VoltageLimit,...
+    TorqueFcn,...
+    PsiDFcn,...
+    PsiQFcn,...
+    Rs)
+
+IfRef = x(1);
+IdRef = x(2);
+IqRef = x(3);
+
+Torque = TorqueFcn(IfRef,IdRef,IqRef);
+
+PsiD = PsiDFcn(IfRef,IdRef,IqRef);
+PsiQ = PsiQFcn(IfRef,IdRef,IqRef);
+
+if any(isnan([Torque PsiD PsiQ]))
+
+    c = 1;
+    ceq = 0;
+    return
+
+end
+
+Vd = Rs*IdRef - OmegaElectrical*PsiQ;
+Vq = Rs*IqRef + OmegaElectrical*PsiD;
+
+VoltagePeak = hypot(Vd,Vq);
+
+c = VoltagePeak - VoltageLimit;
+
+ceq = Torque - TorqueRequest;
+
+end
