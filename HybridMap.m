@@ -15,9 +15,10 @@ n_ref = 2500; % rpm
 
 SpeedMin = 0;               % [rpm]
 SpeedMax = 5000;             % [rpm]
-SpeedStep = 500;             % [rpm]
+SpeedStep = 50;             % [rpm]
 IPeakLimit = 190;          % [A]
 IfLimit = 6.4;              % [A]
+IncludeGenerator = false;   % Include generator operating points
 
 validateattributes(SpeedMin,{'numeric'},{'scalar','real','finite','nonnegative'})
 validateattributes(SpeedMax,{'numeric'},{'scalar','real','finite','nonnegative'})
@@ -147,7 +148,8 @@ UpperBounds = [IfMax IdMax IqMax];
 
 SpeedVector = SpeedMin:SpeedStep:SpeedMax;
 
-TorqueVector = 0:5:floor(max(Map.AvgTorque));
+TorqueMin = IncludeGenerator*min(Map.AvgTorque);
+TorqueVector = TorqueMin:5:floor(max(Map.AvgTorque));
 
 %% Optimizer
 
@@ -276,9 +278,16 @@ ResultsSorted = sortrows(Results,'Torque','descend');
 MaximumTorqueBySpeed = sortrows(ResultsSorted(MaximumRows,:),...
     'SpeedRPM','ascend');
 
+if IncludeGenerator
+    ResultsSorted = sortrows(Results,'Torque','ascend');
+    [~,MinimumRows] = unique(ResultsSorted.SpeedRPM,'stable');
+    MinimumTorqueBySpeed = sortrows(ResultsSorted(MinimumRows,:),...
+        'SpeedRPM','ascend');
+end
+
 %% Maximum Torque Points in Id-Iq Plane
 
-figure
+figure(1)
 
 hold on
 IdContour = linspace(IdMin,IdMax,150);
@@ -292,10 +301,12 @@ TorqueContour(hypot(IdGrid,IqGrid) > IPeakLimit) = NaN;
 FiniteTorqueContour = TorqueContour(isfinite(TorqueContour));
 
 if ~isempty(FiniteTorqueContour)
+    MinimumContourLevel = 50*ceil(min(FiniteTorqueContour)/50);
     MaximumContourLevel = 50*floor(max(FiniteTorqueContour)/50);
+    TorqueContourLevels = ...
+        MinimumContourLevel:50:MaximumContourLevel;
 
-    if MaximumContourLevel >= 50
-        TorqueContourLevels = 0:50:MaximumContourLevel;
+    if ~isempty(TorqueContourLevels)
         [ContourMatrix,ContourHandle] = contour(...
             IdGrid,...
             IqGrid,...
@@ -346,7 +357,11 @@ ylabel('Iq [A]')
 title(sprintf('Maximum Torque Points and Torque Isolines (If = %.1f A)',IfMax))
 grid on
 axis equal
-ylim([-IPeakLimit IPeakLimit])
+if IncludeGenerator
+    ylim([-IPeakLimit IPeakLimit])
+else
+    ylim([0 IPeakLimit])
+end
 xlim([-IPeakLimit IPeakLimit])
 clim([0 IfMax])
 hold off
@@ -362,26 +377,49 @@ legend(...
 
 %% Maximum Torque versus Speed
 
-figure
+figure(2)
 
 hold on
-plot(...
+MaximumTorqueLineHandle = plot(...
     MaximumTorqueBySpeed.SpeedRPM,...
     MaximumTorqueBySpeed.Torque,...
-    '-o',...
-    'LineWidth',1.5)
+    '-bo',...
+    'LineWidth',1.5);
 
 scatter(...
     MaximumTorqueBySpeed.SpeedRPM,...
     MaximumTorqueBySpeed.Torque,...
     50,...
     MaximumTorqueBySpeed.IfRef,...
-    'filled')
+    'filled');
+
+if IncludeGenerator
+    MinimumTorqueLineHandle = plot(...
+        MinimumTorqueBySpeed.SpeedRPM,...
+        MinimumTorqueBySpeed.Torque,...
+        '-ro',...
+        'LineWidth',1.5);
+    scatter(...
+        MinimumTorqueBySpeed.SpeedRPM,...
+        MinimumTorqueBySpeed.Torque,...
+        50,...
+        MinimumTorqueBySpeed.IfRef,...
+        'filled');
+end
 
 xlabel('Speed [rpm]')
-ylabel('Maximum Torque [Nm]')
-title('Maximum Torque versus Speed')
 grid on
+clim([0 IfMax])
+if IncludeGenerator
+    ylabel('Torque [Nm]')
+    title('Torque Range versus Speed')
+    legend([MaximumTorqueLineHandle MinimumTorqueLineHandle],...
+        {'Maximum motor torque','Maximum generator torque'},...
+        'Location','best')
+else
+    ylabel('Maximum Torque [Nm]')
+    title('Maximum Torque versus Speed')
+end
 hold off
 
 cb = colorbar;
@@ -389,7 +427,7 @@ cb.Label.String = 'If [A]';
 
 %% All Operating Points in Id-Iq Plane
 
-figure
+figure(3)
 
 hold on
 IdContour = linspace(IdMin,IdMax,150);
@@ -442,7 +480,7 @@ AllOperatingPointsHandle = scatter(...
     Results.IdRef,...
     Results.IqRef,...
     50,...
-    Results.IfRef,...
+    Results.SpeedRPM,...
     'filled');
 
 ThetaLimit = linspace(0,2*pi,500);
@@ -459,11 +497,10 @@ grid on
 axis equal
 ylim([-IPeakLimit IPeakLimit])
 xlim([-IPeakLimit IPeakLimit])
-clim([0 IfMax])
 hold off
 
 cb = colorbar;
-cb.Label.String = 'If [A]';
+cb.Label.String = 'Speed [rpm]';
 legend(...
     [AllOperatingPointsHandle CurrentLimitHandle VoltageLimitHandle],...
     {'All operating points','IPeak limit',...
