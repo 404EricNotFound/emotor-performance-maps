@@ -18,7 +18,7 @@ SpeedMax = 5000;             % [rpm]
 SpeedStep = 250;             % [rpm]
 IPeakLimit = 190;          % [A]
 IfLimit = 6.4;              % [A]
-IncludeGenerator = true;   % Include generator operating points
+IncludeGenerator = false;   % Include generator operating points
 IncludeEfficiency = true;  % Generate the efficiency map
 
 validateattributes(SpeedMin,{'numeric'},{'scalar','real','finite','nonnegative'})
@@ -159,32 +159,43 @@ Options = optimoptions(...
     'fmincon',...
     'Algorithm','sqp',...
     'Display','none',...
-    'MaxIterations',500);
+    'MaxIterations',1000,...
+    'MaxFunctionEvaluations',10000,...
+    'ConstraintTolerance',1e-6);
 
 %% Storage
 
 Results = nan(numel(SpeedVector)*numel(TorqueVector),7);
 ResultCount = 0;
 NonConvergedCount = 0;
+RecoveredCount = 0;
 
-%% Initial Guess
-
-InitialGuess = [ ...
-    mean([IfMin IfMax]) ...
-    0 ...
-    100 ];
+PreviousSpeedSolutions = nan(numel(TorqueVector),3);
+InitialGuessRows = ...
+    Map.DCFieldCurrent >= LowerBounds(1) & ...
+    Map.DCFieldCurrent <= UpperBounds(1) & ...
+    hypot(Map.Id,Map.Iq) <= IPeakLimit;
+if ~any(InitialGuessRows)
+    error('HybridMap:NoValidInitialGuess',...
+        'No map samples satisfy the current bounds for optimizer initialization.')
+end
+InitialGuessIndices = find(InitialGuessRows);
 
 %% Main Loop
 
-for SpeedRPM = SpeedVector
+for SpeedIndex = 1:numel(SpeedVector)
+    SpeedRPM = SpeedVector(SpeedIndex);
 
     SpeedRatio = SpeedRPM/n_ref;
     OmegaMechanical = 2*pi*SpeedRPM/60;
     OmegaElectrical = PolePairs * OmegaMechanical;
+    CurrentSpeedSolutions = nan(numel(TorqueVector),3);
+    LastSolution = [];
 
     fprintf('Speed %d rpm\n',SpeedRPM)
 
-    for TorqueRequest = TorqueVector
+    for TorqueIndex = 1:numel(TorqueVector)
+        TorqueRequest = TorqueVector(TorqueIndex);
 
         LossFunction = @(x) ...
             1.5*Rs*(x(2)^2+x(3)^2) ...
@@ -204,16 +215,65 @@ for SpeedRPM = SpeedVector
             Rs,...
             IPeakLimit);
 
-        [Solution,TotalLoss,ExitFlag] = fmincon(...
-            LossFunction,...
-            InitialGuess,...
-            [],[],[],[],...
-            LowerBounds,...
-            UpperBounds,...
-            ConstraintFunction,...
-            Options);
+        [~,NearestTorqueIndex] = min(abs(...
+            Map.AvgTorque(InitialGuessIndices) - TorqueRequest));
+        MapInitialGuessIndex = InitialGuessIndices(NearestTorqueIndex);
+        MapInitialGuess = [ ...
+            Map.DCFieldCurrent(MapInitialGuessIndex) ...
+            Map.Id(MapInitialGuessIndex) ...
+            Map.Iq(MapInitialGuessIndex)];
 
-        if ExitFlag <= 0
+        StartCandidates = nan(3,3);
+        StartCount = 0;
+        if SpeedIndex > 1 && ...
+                all(isfinite(PreviousSpeedSolutions(TorqueIndex,:)))
+            StartCount = StartCount + 1;
+            StartCandidates(StartCount,:) = ...
+                PreviousSpeedSolutions(TorqueIndex,:);
+        end
+        if ~isempty(LastSolution)
+            StartCount = StartCount + 1;
+            StartCandidates(StartCount,:) = LastSolution;
+        end
+        StartCount = StartCount + 1;
+        StartCandidates(StartCount,:) = MapInitialGuess;
+        StartCandidates = StartCandidates(1:StartCount,:);
+        StartCandidates = unique(StartCandidates,'rows','stable');
+
+        Converged = false;
+        for StartIndex = 1:size(StartCandidates,1)
+            [CandidateSolution,CandidateLoss,CandidateExitFlag] = fmincon(...
+                LossFunction,...
+                StartCandidates(StartIndex,:),...
+                [],[],[],[],...
+                LowerBounds,...
+                UpperBounds,...
+                ConstraintFunction,...
+                Options);
+
+            if CandidateExitFlag > 0 && ...
+                    all(isfinite(CandidateSolution)) && ...
+                    isfinite(CandidateLoss)
+                [CandidateConstraints,CandidateEquality] = ...
+                    ConstraintFunction(CandidateSolution);
+                Converged = ...
+                    all(isfinite(CandidateConstraints)) && ...
+                    all(CandidateConstraints <= Options.ConstraintTolerance) && ...
+                    isfinite(CandidateEquality) && ...
+                    abs(CandidateEquality) <= Options.ConstraintTolerance;
+            end
+
+            if Converged
+                Solution = CandidateSolution;
+                TotalLoss = CandidateLoss;
+                if StartIndex > 1
+                    RecoveredCount = RecoveredCount + 1;
+                end
+                break
+            end
+        end
+
+        if ~Converged
             NonConvergedCount = NonConvergedCount + 1;
             continue
         end
@@ -242,15 +302,19 @@ for SpeedRPM = SpeedVector
             TotalLoss ...
             VoltagePeak];
 
-        InitialGuess = Solution;
+        CurrentSpeedSolutions(TorqueIndex,:) = Solution;
+        LastSolution = Solution;
 
     end
+
+    PreviousSpeedSolutions = CurrentSpeedSolutions;
 
 end
 
 Results = Results(1:ResultCount,:);
-fprintf('Converged operating points: %d; non-converged: %d\n',...
-    ResultCount,NonConvergedCount)
+fprintf(['Converged operating points: %d; recovered with alternate starts: %d; ' ...
+    'non-converged: %d\n'],...
+    ResultCount,RecoveredCount,NonConvergedCount)
 
 if ResultCount == 0
     error('HybridMap:NoConvergedPoints',...
