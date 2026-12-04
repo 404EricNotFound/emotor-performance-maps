@@ -1,3 +1,6 @@
-# Generated result files
-/MTPLT.csv
-/MTPLT_Surface.csv
+# Temporary generated results
+/maps-generated/MTPLT.csv
+
+# MATLAB editor and autosave files
+*.asv
+*.m~

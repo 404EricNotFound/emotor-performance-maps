@@ -42,7 +42,11 @@ end
 
 %% Load Flux Map
 
-Flux = readtable('FluxMap.csv');
+ProjectRoot = fileparts(fileparts(mfilename('fullpath')));
+MaxwellMapDir = fullfile(ProjectRoot,'data','maxwell');
+GeneratedMapDir = fullfile(ProjectRoot,'maps-generated');
+
+Flux = readtable(fullfile(MaxwellMapDir,'FluxMap.csv'));
 
 Flux = groupsummary(Flux,...
     {'DCFieldCurrent','Id','Iq'},...
@@ -51,13 +55,13 @@ Flux = groupsummary(Flux,...
 
 %% Load Torque Map
 
-Torque = readtable('TorqueMap.csv');
+Torque = readtable(fullfile(MaxwellMapDir,'TorqueMap.csv'));
 
 Torque.AvgTorque = Torque.AvgTorque/1000;
 
 %% Load Core Loss Map
 
-Core = readtable('CoreLossMap.csv');
+Core = readtable(fullfile(MaxwellMapDir,'CoreLossMap.csv'));
 Core = Core(Core.Time >= 5 & Core.Time <= 6,:);
 
 Core = groupsummary(Core,...
@@ -342,7 +346,7 @@ Results = array2table(Results,...
 
 %% Save
 
-writetable(Results,'MTPLT_Surface.csv');
+writetable(Results,fullfile(GeneratedMapDir,'MTPLT_Surface.csv'));
 
 %% Maximum Torque Envelope
 
