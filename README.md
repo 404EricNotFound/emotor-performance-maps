@@ -39,8 +39,8 @@ Inserire in `data/maxwell/` i seguenti file CSV esportati da Maxwell:
 - `CoreLossMap.csv`: perdite nel ferro (correnti parassite, excess e
   isteresi) in funzione delle correnti e del tempo.
 
-I CSV devono contenere le colonne utilizzate dallo script, incluse
-`DCFieldCurrent`, `Id` e `Iq`. Le intestazioni e le unità dei dati esportati
+I CSV devono contenere le colonne utilizzate dallo script, incluse `If`, `Id`
+e `Iq`. Le intestazioni e le unità dei dati esportati
 devono essere compatibili con quelle attese dal codice.
 
 ## Configurazione
