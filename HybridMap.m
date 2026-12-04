@@ -18,9 +18,12 @@ SpeedMax = 5000;             % [rpm]
 SpeedStep = 250;             % [rpm]
 IPeakLimit = 190;          % [A]
 IfLimit = 6.4;              % [A]
-IncludeGenerator = false;   % Include generator operating points
+IncludeGenerator = true;   % Include generator operating points
 IncludeEfficiency = true;  % Generate the efficiency map
 EfficiencySmoothingFraction = 1; % Gaussian sigma in sample intervals; practical range 0.2-1
+TorqueStep = 5;                 % [Nm]
+
+%% Input Validation
 
 validateattributes(SpeedMin,{'numeric'},{'scalar','real','finite','nonnegative'})
 validateattributes(SpeedMax,{'numeric'},{'scalar','real','finite','nonnegative'})
@@ -30,6 +33,7 @@ validateattributes(IfLimit,{'numeric'},{'scalar','real','finite','nonnegative'})
 validateattributes(IncludeEfficiency,{'logical'},{'scalar'})
 validateattributes(EfficiencySmoothingFraction,{'numeric'},...
     {'scalar','real','finite','positive'})
+validateattributes(TorqueStep,{'numeric'},{'scalar','real','finite','positive'})
 
 if SpeedMax < SpeedMin
     error('HybridMap:InvalidSpeedRange',...
@@ -154,7 +158,6 @@ UpperBounds = [IfMax IdMax IqMax];
 SpeedVector = SpeedMin:SpeedStep:SpeedMax;
 
 TorqueMin = IncludeGenerator*min(Map.AvgTorque);
-TorqueStep = 5;                 % [Nm]
 TorqueVector = TorqueMin:TorqueStep:floor(max(Map.AvgTorque));
 
 %% Optimizer
@@ -721,7 +724,7 @@ if IncludeEfficiency
         EfficiencyMesh,...
         0:0.01:1,...
         'LineStyle','none');
-    EfficiencyContourLevels = [80 90 94 95 96 97];
+    EfficiencyContourLevels = [85 90 94 95 96 97];
     [EfficiencyContourMatrix,EfficiencyContourHandle] = contour(...
         EfficiencySpeedMesh,...
         EfficiencyTorqueMesh,...
@@ -759,7 +762,7 @@ if IncludeEfficiency
     xlim([min(MaximumTorqueBySpeed.SpeedRPM) ...
         max(MaximumTorqueBySpeed.SpeedRPM)])
     ylim([EfficiencyTorqueMin max(MaximumTorqueBySpeed.Torque)])
-    clim([0.8 0.97])
+    clim([0.7 0.97])
     if IncludeGenerator
         legend(...
             [MaximumTorqueHandle MinimumTorqueHandle],...
