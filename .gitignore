@@ -1,11 +1,3 @@
-# Ignora tutti i file
-*
-
-# Non ignorare le cartelle (necessario per permettere a Git di esplorare le sottocartelle)
-!*/
-
-# Non ignorare i file MATLAB (.m)
-!*.m
-
-# Non ignorare il file .gitignore stesso
-!.gitignore
+# Generated result files
+/MTPLT.csv
+/MTPLT_Surface.csv
