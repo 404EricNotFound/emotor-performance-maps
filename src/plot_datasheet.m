@@ -1,12 +1,16 @@
-% Load continuous and peak torque curves.
+% Operating limits matching the continuous and peak torque CSV files.
 ScriptDir = fileparts(mfilename('fullpath'));
 RepositoryDir = fileparts(ScriptDir);
-GeneratedMapDir = fullfile(RepositoryDir,'maps-generated');
+addpath(ScriptDir)
 
-ContinuousData = readtable(fullfile(GeneratedMapDir,...
-    'TorqueSpeed_IPeak_190A_If_6.4A.csv'));
-PeakData = readtable(fullfile(GeneratedMapDir,...
-    'TorqueSpeed_IPeak_500A_If_10A.csv'));
+ContinuousIPeak = 190;
+ContinuousIf = 6.4;
+PeakIPeak = 500;
+PeakIf = 10;
+
+ContinuousData = HybridMap(...
+    ContinuousIPeak,ContinuousIf,false,false,false);
+PeakData = HybridMap(PeakIPeak,PeakIf,false,false,false);
 
 speed_cont = ContinuousData.SpeedRPM;
 t_cont = ContinuousData.TorqueNm;

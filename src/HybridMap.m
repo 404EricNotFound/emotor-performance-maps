@@ -1,6 +1,5 @@
-clear
-close all
-clc
+function TorqueSpeedCurve = HybridMap(...
+    IPeakLimit,IfLimit,GeneratePlots,IncludeEfficiency,SaveResults)
 
 %% Machine Parameters
 
@@ -16,12 +15,25 @@ n_ref = 2500; % rpm
 SpeedMin = 0;               % [rpm]
 SpeedMax = 5000;             % [rpm]
 SpeedStep = 250;             % [rpm]
-IPeakLimit = 190;          % [A]
-IfLimit = 6.4;              % [A]
 IncludeGenerator = false;   % Include generator operating points
-IncludeEfficiency = true;  % Generate the efficiency map
 EfficiencySmoothingFraction = 0.5; % Gaussian sigma in sample intervals; practical range 0.2-1
 TorqueStep = 5;                 % [Nm]
+
+if nargin < 1
+    IPeakLimit = 190;
+end
+if nargin < 2
+    IfLimit = 6.4;
+end
+if nargin < 3
+    GeneratePlots = true;
+end
+if nargin < 4
+    IncludeEfficiency = true;
+end
+if nargin < 5
+    SaveResults = true;
+end
 
 %% Input Validation
 
@@ -30,7 +42,9 @@ validateattributes(SpeedMax,{'numeric'},{'scalar','real','finite','nonnegative'}
 validateattributes(SpeedStep,{'numeric'},{'scalar','real','finite','positive'})
 validateattributes(IPeakLimit,{'numeric'},{'scalar','real','finite','positive'})
 validateattributes(IfLimit,{'numeric'},{'scalar','real','finite','nonnegative'})
+validateattributes(GeneratePlots,{'logical'},{'scalar'})
 validateattributes(IncludeEfficiency,{'logical'},{'scalar'})
+validateattributes(SaveResults,{'logical'},{'scalar'})
 validateattributes(EfficiencySmoothingFraction,{'numeric'},...
     {'scalar','real','finite','positive'})
 validateattributes(TorqueStep,{'numeric'},{'scalar','real','finite','positive'})
@@ -345,17 +359,19 @@ Results = array2table(Results,...
 
 %% Save
 
-if ~exist(GeneratedMapDir,'dir')
-    [DirectoryCreated,DirectoryMessage] = mkdir(GeneratedMapDir);
-    if ~DirectoryCreated
-        error('HybridMap:OutputDirectoryCreationFailed',...
-            'Unable to create output directory "%s": %s',...
-            GeneratedMapDir,...
-            DirectoryMessage)
+if SaveResults
+    if ~exist(GeneratedMapDir,'dir')
+        [DirectoryCreated,DirectoryMessage] = mkdir(GeneratedMapDir);
+        if ~DirectoryCreated
+            error('HybridMap:OutputDirectoryCreationFailed',...
+                'Unable to create output directory "%s": %s',...
+                GeneratedMapDir,...
+                DirectoryMessage)
+        end
     end
-end
 
-writetable(Results,fullfile(GeneratedMapDir,'MTPLT_Surface.csv'));
+    writetable(Results,fullfile(GeneratedMapDir,'MTPLT_Surface.csv'));
+end
 
 %% Maximum Torque Envelope
 
@@ -384,13 +400,16 @@ if IncludeGenerator
         'VariableNames',{'SpeedRPM','TorqueNm','Curve'});
     TorqueSpeedCurve = [TorqueSpeedCurve; GeneratorTorqueCurve];
 end
-writetable(...
-    TorqueSpeedCurve,...
-    fullfile(GeneratedMapDir,...
-    sprintf('TorqueSpeed_IPeak_%gA_If_%gA.csv',IPeakLimit,IfLimit)));
+if SaveResults
+    writetable(...
+        TorqueSpeedCurve,...
+        fullfile(GeneratedMapDir,...
+        sprintf('TorqueSpeed_IPeak_%gA_If_%gA.csv',IPeakLimit,IfLimit)));
+end
 
 %% Maximum Torque Points in Id-Iq Plane
 
+if GeneratePlots
 figure(1)
 
 hold on
@@ -618,10 +637,11 @@ legend(...
     {'All operating points','IPeak limit',...
     sprintf('Voltage limit at %g rpm',SpeedMax)},...
     'Location','best')
+end
 
 %% Efficiency Map
 
-if IncludeEfficiency
+if IncludeEfficiency && GeneratePlots
     MechanicalPower = Results.Torque .* (2*pi*Results.SpeedRPM/60);
     GeneratorInputPower = -MechanicalPower;
     % Absorb equality-solver noise around zero torque into the zero-load value.
