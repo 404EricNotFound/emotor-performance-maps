@@ -16,8 +16,8 @@ n_ref = 2500; % rpm
 SpeedMin = 0;               % [rpm]
 SpeedMax = 5000;             % [rpm]
 SpeedStep = 250;             % [rpm]
-IPeakLimit = 500;          % [A]
-IfLimit = 10;              % [A]
+IPeakLimit = 190;          % [A]
+IfLimit = 6.4;              % [A]
 IncludeGenerator = false;   % Include generator operating points
 IncludeEfficiency = true;  % Generate the efficiency map
 EfficiencySmoothingFraction = 0.5; % Gaussian sigma in sample intervals; practical range 0.2-1
@@ -387,7 +387,7 @@ end
 writetable(...
     TorqueSpeedCurve,...
     fullfile(GeneratedMapDir,...
-    sprintf('TorqueSpeed_IPeak_%gA.csv',IPeakLimit)));
+    sprintf('TorqueSpeed_IPeak_%gA_If_%gA.csv',IPeakLimit,IfLimit)));
 
 %% Maximum Torque Points in Id-Iq Plane
 
