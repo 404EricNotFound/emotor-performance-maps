@@ -16,11 +16,11 @@ n_ref = 2500; % rpm
 SpeedMin = 0;               % [rpm]
 SpeedMax = 5000;             % [rpm]
 SpeedStep = 250;             % [rpm]
-IPeakLimit = 190;          % [A]
-IfLimit = 6.4;              % [A]
+IPeakLimit = 500;          % [A]
+IfLimit = 10;              % [A]
 IncludeGenerator = false;   % Include generator operating points
 IncludeEfficiency = true;  % Generate the efficiency map
-EfficiencySmoothingFraction = 1; % Gaussian sigma in sample intervals; practical range 0.2-1
+EfficiencySmoothingFraction = 0.5; % Gaussian sigma in sample intervals; practical range 0.2-1
 TorqueStep = 5;                 % [Nm]
 
 %% Input Validation
@@ -750,7 +750,7 @@ if IncludeEfficiency
         MinimumTorqueHandle = plot(...
             MinimumTorqueBySpeed.SpeedRPM,...
             MinimumTorqueBySpeed.Torque,...
-            'k--',...
+            'k',...
             'LineWidth',1.5);
     end
 
