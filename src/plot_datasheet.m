@@ -8,9 +8,9 @@ ContinuousIf = 6.4;
 PeakIPeak = 500;
 PeakIf = 10;
 
-ContinuousData = HybridMap(...
+ContinuousData = ElectricMachinePerformance(...
     ContinuousIPeak,ContinuousIf,false,false,false);
-PeakData = HybridMap(PeakIPeak,PeakIf,false,false,false);
+PeakData = ElectricMachinePerformance(PeakIPeak,PeakIf,false,false,false);
 
 speed_cont = ContinuousData.SpeedRPM;
 t_cont = ContinuousData.TorqueNm;

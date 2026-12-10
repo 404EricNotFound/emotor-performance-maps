@@ -1,23 +1,5 @@
-function TorqueSpeedCurve = HybridMap(...
-    IPeakLimit,IfLimit,GeneratePlots,IncludeEfficiency,SaveResults)
-
-%% Machine Parameters
-
-Vdc = 750;                 % [V]
-VoltageLimit = Vdc/sqrt(3); % [Vpeak]
-Rs  = 40.9e-3;            % [Ohm]
-Rf  = 11.48;              % [Ohm]
-PolePairs = 4;
-n_ref = 2500; % rpm
-
-%% Simulation Parameters
-
-SpeedMin = 0;               % [rpm]
-SpeedMax = 5000;             % [rpm]
-SpeedStep = 250;             % [rpm]
-IncludeGenerator = false;   % Include generator operating points
-EfficiencySmoothingFraction = 0.5; % Gaussian sigma in sample intervals; practical range 0.2-1
-TorqueStep = 5;                 % [Nm]
+function [TorqueSpeedCurve,Results] = ElectricMachinePerformance(...
+    IPeakLimit,IfLimit,GeneratePlots,IncludeEfficiency,SaveResults,Configuration)
 
 if nargin < 1
     IPeakLimit = 190;
@@ -34,33 +16,107 @@ end
 if nargin < 5
     SaveResults = true;
 end
+if nargin < 6 || isempty(Configuration)
+    Configuration = struct;
+end
+
+ProjectRoot = fileparts(fileparts(mfilename('fullpath')));
+MaxwellMapDir = fullfile(ProjectRoot,'data','maxwell');
+GeneratedMapDir = fullfile(ProjectRoot,'maps-generated');
+
+DefaultConfiguration = struct(...
+    'Vdc',750,...
+    'Rs',40.9e-3,...
+    'Rf',11.48,...
+    'PolePairs',4,...
+    'ReferenceSpeedRPM',2500,...
+    'SpeedMin',0,...
+    'SpeedMax',5000,...
+    'SpeedStep',250,...
+    'IncludeGenerator',false,...
+    'EfficiencySmoothingFraction',0.5,...
+    'TorqueStep',5,...
+    'CoreLossTimeMin',5,...
+    'CoreLossTimeMax',6,...
+    'FluxMapFile',fullfile(MaxwellMapDir,'FluxMap.csv'),...
+    'TorqueMapFile',fullfile(MaxwellMapDir,'TorqueMap.csv'),...
+    'CoreLossMapFile',fullfile(MaxwellMapDir,'CoreLossMap.csv'),...
+    'OutputDirectory',GeneratedMapDir,...
+    'PlotMaximumTorque',true,...
+    'PlotTorqueSpeed',true,...
+    'PlotOperatingPoints',true,...
+    'PlotEfficiency',true);
+
+if ~isstruct(Configuration) || ~isscalar(Configuration)
+    error('ElectricMachinePerformance:InvalidConfiguration',...
+        'Configuration must be a scalar struct.')
+end
+ConfigurationFields = fieldnames(Configuration);
+for ConfigurationIndex = 1:numel(ConfigurationFields)
+    ConfigurationField = ConfigurationFields{ConfigurationIndex};
+    if ~isfield(DefaultConfiguration,ConfigurationField)
+        error('ElectricMachinePerformance:UnknownConfigurationField',...
+            'Unknown configuration field "%s".',ConfigurationField)
+    end
+    DefaultConfiguration.(ConfigurationField) = ...
+        Configuration.(ConfigurationField);
+end
+Configuration = DefaultConfiguration;
+
+Vdc = Configuration.Vdc;
+VoltageLimit = Vdc/sqrt(3); % [Vpeak]
+Rs = Configuration.Rs;
+Rf = Configuration.Rf;
+PolePairs = Configuration.PolePairs;
+n_ref = Configuration.ReferenceSpeedRPM;
+SpeedMin = Configuration.SpeedMin;
+SpeedMax = Configuration.SpeedMax;
+SpeedStep = Configuration.SpeedStep;
+IncludeGenerator = Configuration.IncludeGenerator;
+EfficiencySmoothingFraction = Configuration.EfficiencySmoothingFraction;
+TorqueStep = Configuration.TorqueStep;
+GeneratedMapDir = Configuration.OutputDirectory;
 
 %% Input Validation
 
 validateattributes(SpeedMin,{'numeric'},{'scalar','real','finite','nonnegative'})
 validateattributes(SpeedMax,{'numeric'},{'scalar','real','finite','nonnegative'})
 validateattributes(SpeedStep,{'numeric'},{'scalar','real','finite','positive'})
+validateattributes(Vdc,{'numeric'},{'scalar','real','finite','positive'})
+validateattributes(Rs,{'numeric'},{'scalar','real','finite','positive'})
+validateattributes(Rf,{'numeric'},{'scalar','real','finite','positive'})
+validateattributes(PolePairs,{'numeric'},{'scalar','real','finite','integer','positive'})
+validateattributes(n_ref,{'numeric'},{'scalar','real','finite','positive'})
 validateattributes(IPeakLimit,{'numeric'},{'scalar','real','finite','positive'})
 validateattributes(IfLimit,{'numeric'},{'scalar','real','finite','nonnegative'})
 validateattributes(GeneratePlots,{'logical'},{'scalar'})
 validateattributes(IncludeEfficiency,{'logical'},{'scalar'})
 validateattributes(SaveResults,{'logical'},{'scalar'})
+validateattributes(IncludeGenerator,{'logical'},{'scalar'})
+validateattributes(Configuration.PlotMaximumTorque,{'logical'},{'scalar'})
+validateattributes(Configuration.PlotTorqueSpeed,{'logical'},{'scalar'})
+validateattributes(Configuration.PlotOperatingPoints,{'logical'},{'scalar'})
+validateattributes(Configuration.PlotEfficiency,{'logical'},{'scalar'})
+validateattributes(Configuration.CoreLossTimeMin,{'numeric'},...
+    {'scalar','real','finite'})
+validateattributes(Configuration.CoreLossTimeMax,{'numeric'},...
+    {'scalar','real','finite'})
 validateattributes(EfficiencySmoothingFraction,{'numeric'},...
     {'scalar','real','finite','positive'})
 validateattributes(TorqueStep,{'numeric'},{'scalar','real','finite','positive'})
 
 if SpeedMax < SpeedMin
-    error('HybridMap:InvalidSpeedRange',...
+    error('ElectricMachinePerformance:InvalidSpeedRange',...
         'SpeedMax must be greater than or equal to SpeedMin.')
+end
+if Configuration.CoreLossTimeMax < Configuration.CoreLossTimeMin
+    error('ElectricMachinePerformance:InvalidCoreLossTimeRange',...
+        'CoreLossTimeMax must be greater than or equal to CoreLossTimeMin.')
 end
 
 %% Load Flux Map
 
-ProjectRoot = fileparts(fileparts(mfilename('fullpath')));
-MaxwellMapDir = fullfile(ProjectRoot,'data','maxwell');
-GeneratedMapDir = fullfile(ProjectRoot,'maps-generated');
-
-Flux = readtable(fullfile(MaxwellMapDir,'FluxMap.csv'));
+Flux = readtable(Configuration.FluxMapFile);
 
 Flux = groupsummary(Flux,...
     {'If','Id','Iq'},...
@@ -69,14 +125,16 @@ Flux = groupsummary(Flux,...
 
 %% Load Torque Map
 
-Torque = readtable(fullfile(MaxwellMapDir,'TorqueMap.csv'));
+Torque = readtable(Configuration.TorqueMapFile);
 
 Torque.AvgTorque = Torque.AvgTorque/1000;
 
 %% Load Core Loss Map
 
-Core = readtable(fullfile(MaxwellMapDir,'CoreLossMap.csv'));
-Core = Core(Core.Time >= 5 & Core.Time <= 6,:);
+Core = readtable(Configuration.CoreLossMapFile);
+Core = Core(...
+    Core.Time >= Configuration.CoreLossTimeMin & ...
+    Core.Time <= Configuration.CoreLossTimeMax,:);
 
 Core = groupsummary(Core,...
     {'If','Id','Iq'},...
@@ -200,7 +258,7 @@ InitialGuessRows = ...
     Map.If <= UpperBounds(1) & ...
     hypot(Map.Id,Map.Iq) <= IPeakLimit;
 if ~any(InitialGuessRows)
-    error('HybridMap:NoValidInitialGuess',...
+    error('ElectricMachinePerformance:NoValidInitialGuess',...
         'No map samples satisfy the current bounds for optimizer initialization.')
 end
 InitialGuessIndices = find(InitialGuessRows);
@@ -341,7 +399,7 @@ fprintf(['Converged operating points: %d; recovered with alternate starts: %d; '
     ResultCount,RecoveredCount,NonConvergedCount)
 
 if ResultCount == 0
-    error('HybridMap:NoConvergedPoints',...
+    error('ElectricMachinePerformance:NoConvergedPoints',...
         'No operating points converged; no result table or plots were generated.')
 end
 
@@ -363,7 +421,7 @@ if SaveResults
     if ~exist(GeneratedMapDir,'dir')
         [DirectoryCreated,DirectoryMessage] = mkdir(GeneratedMapDir);
         if ~DirectoryCreated
-            error('HybridMap:OutputDirectoryCreationFailed',...
+            error('ElectricMachinePerformance:OutputDirectoryCreationFailed',...
                 'Unable to create output directory "%s": %s',...
                 GeneratedMapDir,...
                 DirectoryMessage)
@@ -409,7 +467,7 @@ end
 
 %% Maximum Torque Points in Id-Iq Plane
 
-if GeneratePlots
+if GeneratePlots && Configuration.PlotMaximumTorque
 figure(1)
 
 hold on
@@ -501,9 +559,11 @@ legend(...
     {'Maximum torque points','IPeak limit',...
     sprintf('Voltage limit at %g rpm',SpeedMax)},...
     'Location','best')
+end
 
 %% Maximum Torque versus Speed
 
+if GeneratePlots && Configuration.PlotTorqueSpeed
 figure(2)
 
 hold on
@@ -551,9 +611,11 @@ hold off
 
 cb = colorbar;
 cb.Label.String = 'If [A]';
+end
 
 %% All Operating Points in Id-Iq Plane
 
+if GeneratePlots && Configuration.PlotOperatingPoints
 figure(3)
 
 hold on
@@ -641,7 +703,7 @@ end
 
 %% Efficiency Map
 
-if IncludeEfficiency && GeneratePlots
+if IncludeEfficiency && GeneratePlots && Configuration.PlotEfficiency
     MechanicalPower = Results.Torque .* (2*pi*Results.SpeedRPM/60);
     GeneratorInputPower = -MechanicalPower;
     % Absorb equality-solver noise around zero torque into the zero-load value.
@@ -687,7 +749,7 @@ if IncludeEfficiency && GeneratePlots
     EfficiencyPoints = unique([EfficiencySpeed EfficiencyTorque],'rows');
     CenteredEfficiencyPoints = EfficiencyPoints - mean(EfficiencyPoints,1);
     if size(EfficiencyPoints,1) < 3 || rank(CenteredEfficiencyPoints) < 2
-        error('HybridMap:InsufficientEfficiencyPoints',...
+        error('ElectricMachinePerformance:InsufficientEfficiencyPoints',...
             'At least three non-collinear operating points are required to plot the efficiency map.')
     end
 

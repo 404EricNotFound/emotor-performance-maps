@@ -1,7 +1,8 @@
-# Mappe di performance del motore elettrico
+# Mappe di performance delle macchine elettriche
 
 Script MATLAB per elaborare le mappe esportate da Ansys Maxwell e calcolare i
-punti operativi a coppia massima e le mappe di performance del motore.
+punti operativi a coppia massima e le mappe di performance della macchina
+elettrica.
 
 ## Struttura del repository
 
@@ -22,10 +23,21 @@ src/                 Codice MATLAB
 Dalla cartella principale del repository, eseguire:
 
 ```matlab
-run('src/HybridMap.m')
+addpath('src')
+ElectricMachinePerformanceApp
 ```
 
-Lo script carica automaticamente gli input da `data/maxwell/` e salva la
+L'applicazione consente di configurare i parametri della macchina e della
+simulazione, selezionare i tre CSV di ingresso, scegliere i grafici tramite
+preset o selezione manuale e visualizzare i punti operativi calcolati. Per
+eseguire direttamente la funzione MATLAB senza interfaccia:
+
+```matlab
+addpath('src')
+ElectricMachinePerformance
+```
+
+La funzione carica automaticamente gli input da `data/maxwell/` e salva la
 tabella dei punti operativi in `maps-generated/MTPLT_Surface.csv`. Genera
 inoltre le figure MATLAB dei punti di funzionamento, dei limiti di coppia e
 delle mappe di efficienza. La cartella `maps-generated/` viene creata
@@ -55,6 +67,10 @@ irregolare, mantiene l'interpolazione sparsa naturale.
 
 ## Configurazione
 
-I parametri della macchina e della simulazione, inclusi intervalli di velocità,
-limiti di corrente, passo di coppia e opzioni per generatore ed efficienza,
-sono definiti all'inizio di `src/HybridMap.m`.
+Nell'app è possibile modificare i parametri macchina e simulazione, i limiti di
+corrente, l'intervallo temporale usato per aggregare le perdite nel ferro,
+nonché i percorsi dei CSV e della cartella di output. I grafici possono essere
+selezionati singolarmente o tramite preset. In alternativa,
+`ElectricMachinePerformance` accetta un sesto argomento `Configuration`
+(struct) per configurare questi valori da codice; i primi cinque argomenti e i
+relativi valori predefiniti restano compatibili con le chiamate esistenti.
