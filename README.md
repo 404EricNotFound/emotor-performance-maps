@@ -43,6 +43,10 @@ I CSV devono contenere le colonne utilizzate dallo script, incluse `If`, `Id`
 e `Iq`. Le intestazioni e le unità dei dati esportati
 devono essere compatibili con quelle attese dal codice.
 
+Quando i punti coprono una griglia cartesiana completa, lo script usa
+interpolanti tridimensionali lineari su griglia. Se la griglia è incompleta o
+irregolare, mantiene l'interpolazione sparsa naturale.
+
 ## Configurazione
 
 I parametri della macchina e della simulazione, inclusi intervalli di velocità,
