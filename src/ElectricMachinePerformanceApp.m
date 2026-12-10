@@ -183,8 +183,8 @@ uilabel(PlotsLayout,...
     'FontSize',12,...
     'FontColor',MutedTextColor,...
     'WordWrap','on');
-ChartLayout = uigridlayout(PlotsLayout,[4 1]);
-ChartLayout.RowHeight = {'1x','1x','1x','1x'};
+ChartLayout = uigridlayout(PlotsLayout,[5 1]);
+ChartLayout.RowHeight = {'1x','1x','1x','1x','1x'};
 ChartLayout.ColumnWidth = {'1x'};
 ChartLayout.Padding = [4 4 4 4];
 ChartLayout.RowSpacing = 8;
@@ -200,6 +200,9 @@ PlotOperatingPoints = addChartCard(ChartLayout,3,1,...
 PlotEfficiency = addChartCard(ChartLayout,4,1,...
     'Efficiency map',...
     'Efficiency contours across the operating range.');
+PlotTorqueEnvelopes = addChartCard(ChartLayout,5,1,...
+    'Continuous and Peak Torque Envelopes',...
+    'Continuous: 190 A / 6.4 A. Peak: 500 A / 10 A. Torque and power vs. speed.');
 PlotTorqueSpeed.Value = true;
 PlotEfficiency.Value = true;
 
@@ -237,6 +240,7 @@ Status = uilabel(OperatingPointsLayout,...
 
 CachedResults = table();
 CachedSignature = [];
+CachedTorqueEnvelopes = [];
 
     function Signature = calculationSignature()
         Signature = struct(...
@@ -391,16 +395,19 @@ CachedSignature = [];
                 PlotTorqueSpeed.Value = true;
                 PlotOperatingPoints.Value = false;
                 PlotEfficiency.Value = true;
+                PlotTorqueEnvelopes.Value = false;
             case 'All plots'
                 PlotMaximumTorque.Value = true;
                 PlotTorqueSpeed.Value = true;
                 PlotOperatingPoints.Value = true;
                 PlotEfficiency.Value = true;
+                PlotTorqueEnvelopes.Value = true;
             case 'Limits and operating points'
                 PlotMaximumTorque.Value = true;
                 PlotTorqueSpeed.Value = false;
                 PlotOperatingPoints.Value = true;
                 PlotEfficiency.Value = false;
+                PlotTorqueEnvelopes.Value = false;
         end
     end
 
@@ -423,8 +430,10 @@ CachedSignature = [];
             end
 
             CachedResultsInput = table();
+            TorqueEnvelopesInput = [];
             if ReuseCachedResults
                 CachedResultsInput = CachedResults;
+                TorqueEnvelopesInput = CachedTorqueEnvelopes;
                 Status.Text = ...
                     'Inputs unchanged. Regenerating plots from cached results...';
             else
@@ -455,9 +464,11 @@ CachedSignature = [];
                 'PlotTorqueSpeed',PlotTorqueSpeed.Value,...
                 'PlotOperatingPoints',PlotOperatingPoints.Value,...
                 'PlotEfficiency',PlotEfficiency.Value,...
-                'CachedResults',CachedResultsInput);
+                'PlotTorqueEnvelopes',PlotTorqueEnvelopes.Value,...
+                'CachedResults',CachedResultsInput,...
+                'ContinuousPeakTorqueCurves',TorqueEnvelopesInput);
 
-            [~,OperatingPoints] = ElectricMachinePerformance(...
+            [~,OperatingPoints,ContinuousPeakTorqueCurves] = ElectricMachinePerformance(...
                 Inputs.IPeakLimit.Value,...
                 Inputs.IfLimit.Value,...
                 true,...
@@ -466,6 +477,7 @@ CachedSignature = [];
                 Configuration);
             CachedResults = OperatingPoints;
             CachedSignature = CurrentSignature;
+            CachedTorqueEnvelopes = ContinuousPeakTorqueCurves;
 
             DisplayOperatingPoints = OperatingPoints;
             % Keep calculations and exported results in watts; convert only the UI display.
