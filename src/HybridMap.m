@@ -377,7 +377,11 @@ TorqueContour(hypot(IdGrid,IqGrid) > IPeakLimit) = NaN;
 FiniteTorqueContour = TorqueContour(isfinite(TorqueContour));
 
 if ~isempty(FiniteTorqueContour)
-    MinimumContourLevel = 50*ceil(min(FiniteTorqueContour)/50);
+    if IncludeGenerator
+        MinimumContourLevel = 50*ceil(min(FiniteTorqueContour)/50);
+    else
+        MinimumContourLevel = 0;
+    end
     MaximumContourLevel = 50*floor(max(FiniteTorqueContour)/50);
     TorqueContourLevels = ...
         MinimumContourLevel:50:MaximumContourLevel;
@@ -571,7 +575,11 @@ ylabel('Iq [A]')
 title(sprintf('All Operating Points and Torque Isolines (If = %.1f A)',IfMax))
 grid on
 axis equal
-ylim([-IPeakLimit IPeakLimit])
+if IncludeGenerator
+    ylim([-IPeakLimit IPeakLimit])
+else
+    ylim([0 IPeakLimit])
+end
 xlim([-IPeakLimit IPeakLimit])
 hold off
 
