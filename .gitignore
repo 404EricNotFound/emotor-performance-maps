@@ -1,5 +1,6 @@
 # Temporary generated results
 /maps-generated/MTPLT_Surface.csv
+/maps-generated/TorqueSpeed_IPeak_*.csv
 
 # MATLAB editor and autosave files
 *.asv

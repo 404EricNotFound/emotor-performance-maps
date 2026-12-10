@@ -28,7 +28,13 @@ run('src/HybridMap.m')
 Lo script carica automaticamente gli input da `data/maxwell/` e salva la
 tabella dei punti operativi in `maps-generated/MTPLT_Surface.csv`. Genera
 inoltre le figure MATLAB dei punti di funzionamento, dei limiti di coppia e
-delle mappe di efficienza.
+delle mappe di efficienza. La cartella `maps-generated/` viene creata
+automaticamente se non esiste.
+La curva coppia-velocità della figura 2 viene esportata in un CSV separato per
+ogni valore di `IPeakLimit`, ad esempio
+`maps-generated/TorqueSpeed_IPeak_500A.csv`. Il file contiene velocità (`SpeedRPM`),
+coppia (`TorqueNm`) e tipo di curva (`Curve`); include la curva generatore solo
+se `IncludeGenerator` è abilitato.
 
 ## Dati di ingresso
 
