@@ -83,7 +83,7 @@ richiede un nuovo calcolo. La cache resta disponibile finche l'applicazione
 rimane aperta.
 
 Il preset dei grafici include anche **Continuous and Peak Torque Envelopes**,
-che confronta coppia e potenza per i limiti continui (190 A / 6.4 A) e di
-picco (500 A / 10 A), come nello script `plot_datasheet.m`. Le due curve
-vengono calcolate al primo utilizzo e riutilizzate finche gli input di calcolo
-non cambiano.
+che confronta coppia e potenza per i limiti continui specificati nei parametri
+macchina e per i limiti di picco configurabili. I parametri di picco sono
+modificabili solo quando il grafico è selezionato. Le due curve vengono
+calcolate al primo utilizzo e riutilizzate finché i relativi input non cambiano.

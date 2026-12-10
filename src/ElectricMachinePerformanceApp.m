@@ -81,15 +81,15 @@ SimulationParametersTab.BackgroundColor = [1 1 1];
 FileTab = uitab(InputTabs,'Title','Input files');
 FileTab.BackgroundColor = [1 1 1];
 
-MachineParametersLayout = uigridlayout(MachineParametersTab,[4 2]);
-MachineParametersLayout.RowHeight = {110,110,110,110};
+MachineParametersLayout = uigridlayout(MachineParametersTab,[5 2]);
+MachineParametersLayout.RowHeight = {110,110,110,110,110};
 MachineParametersLayout.ColumnWidth = {'1x','1x'};
 MachineParametersLayout.Padding = [20 18 20 18];
 MachineParametersLayout.RowSpacing = 14;
 MachineParametersLayout.ColumnSpacing = 16;
 Inputs = struct;
 Inputs.IPeakLimit = addNumericCard(MachineParametersLayout,1,1,...
-    'Peak current limit [A]',190);
+    'Current limit [Apeak]',190);
 Inputs.IfLimit = addNumericCard(MachineParametersLayout,1,2,...
     'Field current limit [A]',6.4);
 Inputs.Vdc = addNumericCard(MachineParametersLayout,2,1,...
@@ -104,6 +104,12 @@ Inputs.ReferenceSpeedRPM = addNumericCard(MachineParametersLayout,4,1,...
     'Reference speed [rpm]',2500);
 OperatingMode = addDropdownCard(MachineParametersLayout,4,2,...
     'Machine operating mode',{'Motor','Motor/Generator'},'Motor');
+PeakCurrentLimit = addNumericCard(MachineParametersLayout,5,1,...
+    'Peak current limit [Apeak]',500);
+PeakFieldCurrentLimit = addNumericCard(MachineParametersLayout,5,2,...
+    'Peak field current limit [A]',10);
+PeakCurrentLimit.Enable = 'off';
+PeakFieldCurrentLimit.Enable = 'off';
 
 SimulationParametersLayout = uigridlayout(SimulationParametersTab,[4 2]);
 SimulationParametersLayout.RowHeight = {100,100,100,48};
@@ -202,7 +208,8 @@ PlotEfficiency = addChartCard(ChartLayout,4,1,...
     'Efficiency contours across the operating range.');
 PlotTorqueEnvelopes = addChartCard(ChartLayout,5,1,...
     'Continuous and Peak Torque Envelopes',...
-    'Continuous: 190 A / 6.4 A. Peak: 500 A / 10 A. Torque and power vs. speed.');
+    'Uses the configured continuous and peak current limits to plot torque and power vs. speed.');
+PlotTorqueEnvelopes.ValueChangedFcn = @togglePeakParameters;
 PlotTorqueSpeed.Value = true;
 PlotEfficiency.Value = true;
 
@@ -241,6 +248,7 @@ Status = uilabel(OperatingPointsLayout,...
 CachedResults = table();
 CachedSignature = [];
 CachedTorqueEnvelopes = [];
+CachedTorqueEnvelopeSignature = [];
 
     function Signature = calculationSignature()
         Signature = struct(...
@@ -264,6 +272,27 @@ CachedTorqueEnvelopes = [];
             'TorqueMapIdentity',fileIdentity(TorqueMapFile.Value),...
             'CoreLossMapFile',CoreLossMapFile.Value,...
             'CoreLossMapIdentity',fileIdentity(CoreLossMapFile.Value));
+    end
+
+    function Signature = torqueEnvelopeSignature()
+        Signature = calculationSignature();
+        Signature.PeakCurrentLimit = PeakCurrentLimit.Value;
+        Signature.PeakFieldCurrentLimit = PeakFieldCurrentLimit.Value;
+    end
+
+    function updatePeakParameterAvailability()
+        if PlotTorqueEnvelopes.Value
+            PeakCurrentLimit.Enable = 'on';
+            PeakFieldCurrentLimit.Enable = 'on';
+        else
+            PeakCurrentLimit.Enable = 'off';
+            PeakFieldCurrentLimit.Enable = 'off';
+        end
+    end
+
+    function togglePeakParameters(~,~)
+        Preset.Value = 'Custom';
+        updatePeakParameterAvailability();
     end
 
     function Identity = fileIdentity(Path)
@@ -409,6 +438,7 @@ CachedTorqueEnvelopes = [];
                 PlotEfficiency.Value = false;
                 PlotTorqueEnvelopes.Value = false;
         end
+        updatePeakParameterAvailability();
     end
 
     function runAnalysis(~,~)
@@ -423,6 +453,12 @@ CachedTorqueEnvelopes = [];
             ReuseCachedResults = ...
                 ~isempty(CachedResults) && ...
                 isequaln(CurrentSignature,CachedSignature);
+            CurrentTorqueEnvelopeSignature = torqueEnvelopeSignature();
+            ReuseCachedTorqueEnvelopes = ...
+                ~isempty(CachedTorqueEnvelopes) && ...
+                isequaln(...
+                CurrentTorqueEnvelopeSignature,...
+                CachedTorqueEnvelopeSignature);
 
             EfficiencySmoothingFraction = 0.2;
             if PlotSmoothing.Value
@@ -433,11 +469,13 @@ CachedTorqueEnvelopes = [];
             TorqueEnvelopesInput = [];
             if ReuseCachedResults
                 CachedResultsInput = CachedResults;
-                TorqueEnvelopesInput = CachedTorqueEnvelopes;
                 Status.Text = ...
-                    'Inputs unchanged. Regenerating plots from cached results...';
+                    'Inputs unchanged. Reusing cached operating points...';
             else
                 Status.Text = 'Calculating operating points...';
+            end
+            if ReuseCachedTorqueEnvelopes
+                TorqueEnvelopesInput = CachedTorqueEnvelopes;
             end
             Subtitle.Text = Status.Text;
             drawnow
@@ -459,6 +497,8 @@ CachedTorqueEnvelopes = [];
                 'FluxMapFile',FluxMapFile.Value,...
                 'TorqueMapFile',TorqueMapFile.Value,...
                 'CoreLossMapFile',CoreLossMapFile.Value,...
+                'PeakCurrentLimit',PeakCurrentLimit.Value,...
+                'PeakFieldCurrentLimit',PeakFieldCurrentLimit.Value,...
                 'OutputDirectory',OutputDirectoryField.Value,...
                 'PlotMaximumTorque',PlotMaximumTorque.Value,...
                 'PlotTorqueSpeed',PlotTorqueSpeed.Value,...
@@ -478,6 +518,11 @@ CachedTorqueEnvelopes = [];
             CachedResults = OperatingPoints;
             CachedSignature = CurrentSignature;
             CachedTorqueEnvelopes = ContinuousPeakTorqueCurves;
+            if isempty(ContinuousPeakTorqueCurves)
+                CachedTorqueEnvelopeSignature = [];
+            else
+                CachedTorqueEnvelopeSignature = CurrentTorqueEnvelopeSignature;
+            end
 
             DisplayOperatingPoints = OperatingPoints;
             % Keep calculations and exported results in watts; convert only the UI display.
