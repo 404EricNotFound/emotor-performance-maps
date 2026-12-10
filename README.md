@@ -74,3 +74,10 @@ selezionati singolarmente o tramite preset. In alternativa,
 `ElectricMachinePerformance` accetta un sesto argomento `Configuration`
 (struct) per configurare questi valori da codice; i primi cinque argomenti e i
 relativi valori predefiniti restano compatibili con le chiamate esistenti.
+
+L'app conserva in memoria i punti operativi calcolati. Se si modificano solo i
+grafici, il preset, lo smoothing o la cartella di output, usa i risultati
+memorizzati per rigenerare i grafici senza ripetere l'ottimizzazione. Una
+modifica ai parametri di calcolo o ai CSV di ingresso invalida la cache e
+richiede un nuovo calcolo. La cache resta disponibile finche l'applicazione
+rimane aperta.
