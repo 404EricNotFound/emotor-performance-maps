@@ -579,7 +579,7 @@ end
 %% Maximum Torque Points in Id-Iq Plane
 
 if GeneratePlots && Configuration.PlotMaximumTorque
-figure(1)
+figure(2)
 
 hold on
 IdContour = linspace(IdMin,IdMax,150);
@@ -658,7 +658,15 @@ if IncludeGenerator
 else
     ylim([0 IPeakLimit])
 end
-xlim([-IPeakLimit IPeakLimit])
+MaximumTorqueHasPositiveId = any(MaximumTorqueBySpeed.IdRef > 0);
+MaximumTorqueHasNegativeId = any(MaximumTorqueBySpeed.IdRef < 0);
+if ~MaximumTorqueHasPositiveId
+    xlim([-IPeakLimit 0])
+elseif ~MaximumTorqueHasNegativeId
+    xlim([0 IPeakLimit])
+else
+    xlim([-IPeakLimit IPeakLimit])
+end
 clim([0 IfMax])
 hold off
 
@@ -675,7 +683,7 @@ end
 %% Maximum Torque versus Speed
 
 if GeneratePlots && Configuration.PlotTorqueSpeed
-figure(2)
+figure(1)
 
 hold on
 MaximumTorqueLineHandle = plot(...
@@ -707,6 +715,7 @@ end
 
 xlabel('Speed [rpm]')
 grid on
+ylim([min(MaximumTorqueBySpeed.Torque)*0.8 max(MaximumTorqueBySpeed.Torque)*1.1])
 clim([0 IfMax])
 if IncludeGenerator
     ylabel('Torque [Nm]')
@@ -800,7 +809,15 @@ if IncludeGenerator
 else
     ylim([0 IPeakLimit])
 end
-xlim([-IPeakLimit IPeakLimit])
+OperatingPointsHavePositiveId = any(Results.IdRef > 0);
+OperatingPointsHaveNegativeId = any(Results.IdRef < 0);
+if ~OperatingPointsHavePositiveId
+    xlim([-IPeakLimit 0])
+elseif ~OperatingPointsHaveNegativeId
+    xlim([0 IPeakLimit])
+else
+    xlim([-IPeakLimit IPeakLimit])
+end 
 hold off
 
 cb = colorbar;
