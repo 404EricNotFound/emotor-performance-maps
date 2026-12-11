@@ -262,6 +262,7 @@ IqMax = max(Map.Iq);
 
 LowerBounds = [IfMin IdMin IqMin];
 UpperBounds = [IfMax IdMax IqMax];
+ConstraintTolerance = 1e-6;
 
 if isempty(Configuration.CachedResults)
 %% Operating Points
@@ -279,7 +280,7 @@ Options = optimoptions(...
     'Display','none',...
     'MaxIterations',1000,...
     'MaxFunctionEvaluations',10000,...
-    'ConstraintTolerance',1e-6);
+    'ConstraintTolerance',ConstraintTolerance);
 
 %% Storage
 
@@ -536,7 +537,8 @@ if GeneratePlots && Configuration.PlotTorqueEnvelopes
         ContinuousTorque.*ContinuousSpeed.*(2*pi/60)/1000;
     PeakPower = PeakTorque.*PeakSpeed.*(2*pi/60)/1000;
 
-    figure('Name','Continuous and Peak Torque Envelopes','Color','w');
+    figure(5)
+    set(gcf,'Name','Continuous and Peak Torque Envelopes','Color','w')
     hold on
     grid on
     box on
@@ -553,6 +555,9 @@ if GeneratePlots && Configuration.PlotTorqueEnvelopes
     PeakTorqueHandle = plot(...
         PeakSpeed,PeakTorque,'--','LineWidth',2);
     ylabel('Torque [Nm]','FontSize',12)
+    ylim('auto')
+    TorqueAxisLimits = ylim;
+    ylim([0 TorqueAxisLimits(2)])
     xlabel('Speed [rpm]','FontSize',12)
     title('Continuous and Peak Torque Envelopes','FontSize',14)
     EnvelopeSpeedLimits = [...
@@ -813,7 +818,7 @@ if IncludeEfficiency && GeneratePlots && Configuration.PlotEfficiency
     MechanicalPower = Results.Torque .* (2*pi*Results.SpeedRPM/60);
     GeneratorInputPower = -MechanicalPower;
     % Absorb equality-solver noise around zero torque into the zero-load value.
-    TorqueZeroTolerance = 10*Options.ConstraintTolerance;
+    TorqueZeroTolerance = 10*ConstraintTolerance;
     ValidEfficiencyRows = ...
         isfinite(MechanicalPower) & ...
         isfinite(Results.SpeedRPM) & ...
