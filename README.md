@@ -89,6 +89,8 @@ are treated as resistance values at 20 °C. Iron losses retain their existing
 speed scaling without temperature correction. `Configuration.ACLossMapFile`
 selects another AC loss map. `Configuration.UseHFDowell` defaults to `true`;
 set it to `false` to use the quadratic speed scaling.
+In the app, choose **Dowell high frequency** or **Quadratic** from the AC
+copper-loss scaling menu in Simulation Parameters; the default is Quadratic.
 
 In the app, the motor topology defaults to **Hybrid**. The stator and rotor
 temperature inputs are enabled only for **EESM**; selecting **Hybrid** or

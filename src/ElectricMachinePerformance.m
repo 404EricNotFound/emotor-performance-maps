@@ -663,6 +663,9 @@ if GeneratePlots && Configuration.PlotTorqueEnvelopes
     PeakPowerHandle = plot(...
         PeakSpeed,PeakPower,'--','LineWidth',2);
     ylabel('Power [kW]','FontSize',12)
+    ylim('auto')
+    PowerAxisLimits = ylim;
+    ylim([0 PowerAxisLimits(2)])
     yyaxis left
     ContinuousTorqueHandle = plot(...
         ContinuousSpeed,ContinuousTorque,'-','LineWidth',2);
