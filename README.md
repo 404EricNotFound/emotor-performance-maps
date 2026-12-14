@@ -60,14 +60,20 @@ Place the following Maxwell-exported CSV files in `data/maxwell/`:
 - `TorqueMap.csv`: average torque as a function of current.
 - `CoreLossMap.csv`: iron losses (eddy current, excess, and hysteresis) as a
   function of current and time.
-- `motor-cad/ACLossMap.csv`: AC copper losses with `If`, `Id`, `Iq`, and either
-  `ACTotalLosses` or `AC_Loss_Total` columns. The default configuration uses
-  the Motor-CAD Hybrid FEA reference conditions (2500 rpm, 20 °C) and applies
-  the high-frequency Dowell correction when scaling losses.
+- `motor-cad/ACLossMap.csv`: AC copper losses with either supported set of
+  current coordinates and either `ACTotalLosses` or `AC_Loss_Total` columns.
+  The default configuration uses the Motor-CAD Hybrid FEA reference
+  conditions (2500 rpm, 20 °C) and applies the high-frequency Dowell
+  correction when scaling losses.
 
-The CSV files must contain the columns used by the scripts, including `If`,
-`Id`, and `Iq`. Column names and data units must be compatible with those
-expected by the code.
+Each CSV map can specify its current coordinates as either `If`, `Id`, and
+`Iq`, or as `If`, `Is`, and `PhaseAdvance`. For the latter format, `Is` is the
+peak current and `PhaseAdvance` is in electrical degrees, measured from `+Iq`
+toward `-Id`; the code converts these values using
+`Id = -Is*sin(PhaseAdvance)` and `Iq = Is*cos(PhaseAdvance)`. After conversion,
+the maps must contain matching `If`, `Id`, and `Iq` operating points. Column
+names and all other data units must be compatible with those expected by the
+code.
 
 When the data points cover a complete Cartesian grid, the scripts use linear
 3-D gridded interpolants. For incomplete or irregular grids, they use natural
