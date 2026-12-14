@@ -31,7 +31,7 @@ ElectricMachinePerformanceApp
 ```
 
 The app lets you configure the machine and simulation parameters, select the
-three input CSV files, choose plots using presets or individual selections,
+four input CSV files, choose plots using presets or individual selections,
 and view the calculated operating points. To run the MATLAB function directly
 without the UI:
 
@@ -89,6 +89,10 @@ are treated as resistance values at 20 °C. Iron losses retain their existing
 speed scaling without temperature correction. `Configuration.ACLossMapFile`
 selects another AC loss map. `Configuration.UseHFDowell` defaults to `true`;
 set it to `false` to use the quadratic speed scaling.
+
+In the app, the motor topology defaults to **Hybrid**. The stator and rotor
+temperature inputs are enabled only for **EESM**; selecting **Hybrid** or
+**PMSM** locks them and restores their 20 °C defaults.
 
 The app keeps calculated operating points in memory. If only the plots,
 preset, smoothing, or output directory change, it reuses the cached results to
