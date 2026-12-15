@@ -1,6 +1,6 @@
 # Electric Machine Performance Maps
 
-**Version: v2.0**
+**Version: v2.2**
 
 MATLAB tools for processing performance maps exported from Ansys Maxwell,
 calculating maximum-torque operating points, and generating electric machine
@@ -111,13 +111,16 @@ new calculation. The cache remains available while the app is open.
 The **Duty cycle** tab runs the WLTP Class 3 cycle from
 `data/drivecycle/WLTP_Class3_drive_cycle.csv`. It scales the cycle torque by
 the selected multiplier and automatically calculates or reuses the operating
-point map before interpolation. The cycle summary reports net efficiency,
-motoring efficiency, and regeneration efficiency as ratios of their respective
-mechanical and electrical energies integrated over the CSV timestamps. Total losses are
-interpolated directly from the `TotalLoss` surface column at every cycle
-sample, including zero mechanical-power samples, then integrated over time
-and reported in joules and kWh. Points outside the loss or efficiency-map
-hulls use nearest-point saturation and are reported in the tab status.
+point map before interpolation. The cycle summary reports motoring and
+regeneration efficiencies separately, along with losses attributed to
+motoring, regeneration, zero-torque operation, and the total. The motoring
+efficiency includes losses at zero mechanical power with positive torque in
+its electrical-energy input. Zero-power losses with negative torque are
+attributed to regeneration losses; zero-torque losses are reported separately.
+Total losses are interpolated directly from the `TotalLoss` surface column at
+every cycle sample and integrated over time. Points outside the loss or
+efficiency-map hulls use nearest-point saturation and are reported in the tab
+status.
 When output saving is enabled, the per-sample values are written to
 `maps-generated/DutyCycle_WLTP_Class3.csv`. The **Plot efficiency over time**
 checkbox opens an efficiency-versus-time figure; efficiency is reported as
@@ -125,7 +128,7 @@ zero for samples at zero speed or zero mechanical power.
 
 `ElectricMachinePerformance` can also run a drive cycle directly. Pass a
 seventh argument struct with `DriveCycleFile` and `TorqueScale`; the fourth
-output contains the three cycle efficiencies, their mode-specific energy
+output contains the two mode-specific efficiencies, their energy and loss
 totals, the per-sample table, and the generated CSV path.
 An optional `PlotEfficiencyOverTime` logical field controls the plot.
 
