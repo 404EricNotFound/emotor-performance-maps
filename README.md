@@ -1,6 +1,6 @@
 # Electric Machine Performance Maps
 
-**Version: v1.3.3**
+**Version: v2.0**
 
 MATLAB tools for processing performance maps exported from Ansys Maxwell,
 calculating maximum-torque operating points, and generating electric machine
@@ -107,6 +107,18 @@ preset, smoothing, or output directory change, it reuses the cached results to
 regenerate the plots without rerunning the optimization. Changes to
 calculation parameters or input CSV files invalidate the cache and require a
 new calculation. The cache remains available while the app is open.
+
+The **Duty cycle** tab runs the WLTP Class 3 cycle from
+`data/drivecycle/WLTP_Class3_drive_cycle.csv`. It scales the cycle torque by
+the selected multiplier and automatically calculates or reuses the operating
+point map before interpolation. The net cycle efficiency accounts for
+motoring and regeneration using the CSV timestamps; total losses are reported
+in joules and kWh. Points outside the efficiency-map hull use nearest-point
+saturation and are reported in the tab status.
+
+The operating-point table saved as `MTPLT_Surface.csv` includes an `Efficiency`
+column immediately after `TotalLoss`. Efficiency is stored as a fraction
+between 0 and 1; the app displays it as a percentage.
 
 The plot preset also includes **Continuous and Peak Torque Envelopes**, which
 compares torque and power for the continuous limits specified in the machine
