@@ -111,8 +111,9 @@ new calculation. The cache remains available while the app is open.
 The **Duty cycle** tab runs the WLTP Class 3 cycle from
 `data/drivecycle/WLTP_Class3_drive_cycle.csv`. It scales the cycle torque by
 the selected multiplier and automatically calculates or reuses the operating
-point map before interpolation. The net cycle efficiency accounts for
-motoring and regeneration using the CSV timestamps. Total losses are
+point map before interpolation. The cycle summary reports net efficiency,
+motoring efficiency, and regeneration efficiency as ratios of their respective
+mechanical and electrical energies integrated over the CSV timestamps. Total losses are
 interpolated directly from the `TotalLoss` surface column at every cycle
 sample, including zero mechanical-power samples, then integrated over time
 and reported in joules and kWh. Points outside the loss or efficiency-map
@@ -124,7 +125,8 @@ zero for samples at zero speed or zero mechanical power.
 
 `ElectricMachinePerformance` can also run a drive cycle directly. Pass a
 seventh argument struct with `DriveCycleFile` and `TorqueScale`; the fourth
-output contains the cycle summary, per-sample table, and generated CSV path.
+output contains the three cycle efficiencies, their mode-specific energy
+totals, the per-sample table, and the generated CSV path.
 An optional `PlotEfficiencyOverTime` logical field controls the plot.
 
 The operating-point table saved as `MTPLT_Surface.csv` includes an `Efficiency`
