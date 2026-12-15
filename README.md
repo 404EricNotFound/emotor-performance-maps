@@ -113,10 +113,10 @@ The **Duty cycle** tab runs the WLTP Class 3 cycle from
 the selected multiplier and automatically calculates or reuses the operating
 point map before interpolation. The cycle summary reports motoring and
 regeneration efficiencies separately, along with losses attributed to
-motoring, regeneration, zero-torque operation, and the total. The motoring
-efficiency includes losses at zero mechanical power with positive torque in
-its electrical-energy input. Zero-power losses with negative torque are
-attributed to regeneration losses; zero-torque losses are reported separately.
+motoring, regeneration, and the total. Operating mode is determined by torque
+sign: positive torque is motoring and negative torque is regeneration, even
+when mechanical power is zero. Losses at zero torque are included only in the
+total loss energy.
 Total losses are interpolated directly from the `TotalLoss` surface column at
 every cycle sample and integrated over time. Points outside the loss or
 efficiency-map hulls use nearest-point saturation and are reported in the tab

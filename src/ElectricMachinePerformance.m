@@ -3,6 +3,8 @@ function [TorqueSpeedCurve,Results,ContinuousPeakTorqueCurves,DutyCycleResults] 
         IPeakLimit,IfLimit,GeneratePlots,IncludeEfficiency,SaveResults,...
         Configuration,DutyCycleConfiguration)
 
+%% Default Input Arguments
+
 if nargin < 1
     IPeakLimit = 190;
 end
@@ -56,6 +58,8 @@ if ~isempty(DutyCycleFields)
         {'scalar'})
 end
 
+%% Default Configuration
+
 ProjectRoot = fileparts(fileparts(mfilename('fullpath')));
 MaxwellMapDir = fullfile(ProjectRoot,'data','maxwell');
 MotorCADMapDir = fullfile(ProjectRoot,'data','motor-cad');
@@ -93,6 +97,8 @@ DefaultConfiguration = struct(...
     'PlotEfficiency',true,...
     'PlotTorqueEnvelopes',false);
 
+%% Apply Configuration Overrides
+
 if ~isstruct(Configuration) || ~isscalar(Configuration)
     error('ElectricMachinePerformance:InvalidConfiguration',...
         'Configuration must be a scalar struct.')
@@ -110,12 +116,16 @@ end
 Configuration = DefaultConfiguration;
 DutyCycleResults = struct;
 
+%% Define Physical Constants
+
 ACLossReferenceSpeedRPM = 2500;
 CopperReferenceTemperatureC = 20;
 ACLossReferenceTemperatureC = CopperReferenceTemperatureC;
 CopperTemperatureCoefficient = 0.00393;
 CopperResistivityReference = 1.724e-8;
 CopperBundleHeight = 2.38212126696912e-3;
+
+%% Validate Cached Inputs
 
 if ~isempty(Configuration.CachedResults)
     RequiredResultVariables = {...
@@ -142,6 +152,8 @@ if ~isempty(ContinuousPeakTorqueCurves) && ...
         'with SpeedRPM and TorqueNm variables.'])
 end
 
+%% Resolve Configuration Values
+
 Vdc = Configuration.Vdc;
 VoltageLimit = Vdc/sqrt(3); % [Vpeak]
 Rs = Configuration.Rs;
@@ -156,7 +168,7 @@ EfficiencySmoothingFraction = Configuration.EfficiencySmoothingFraction;
 TorqueStep = Configuration.TorqueStep;
 GeneratedMapDir = Configuration.OutputDirectory;
 
-%% Input Validation
+%% Validate Configuration
 
 validateattributes(SpeedMin,{'numeric'},{'scalar','real','finite','nonnegative'})
 validateattributes(SpeedMax,{'numeric'},{'scalar','real','finite','nonnegative'})
@@ -1304,6 +1316,8 @@ end
 function DutyCycleResults = calculateDriveCyclePerformance(...
     Results,DutyCycleConfiguration)
 
+%% Validate Drive-Cycle Data
+
 DriveCycleFile = DutyCycleConfiguration.DriveCycleFile;
 if ~isfile(DriveCycleFile)
     error('ElectricMachinePerformance:MissingDriveCycle',...
@@ -1332,6 +1346,8 @@ if numel(Time) < 2 || ...
         'speed must be finite and nonnegative; speed and torque ' ...
         'must contain only finite numeric values.'])
 end
+
+%% Interpolate Drive-Cycle Performance
 
 MechanicalPower = SpeedRPM.*TorqueNm*(2*pi/60);
 NonzeroPowerRows = MechanicalPower ~= 0;
@@ -1427,9 +1443,11 @@ InLossDomain = inpolygon(...
 OutsideMapRows = ...
     ~InLossDomain | (NonzeroPowerRows & ~InEfficiencyDomain);
 
+%% Calculate Drive-Cycle Energy
+
 ElectricalPower = zeros(size(MechanicalPower));
-MotoringRows = MechanicalPower > 0;
-GeneratingRows = MechanicalPower < 0;
+MotoringRows = TorqueNm > 0;
+GeneratingRows = TorqueNm < 0;
 ElectricalPower(MotoringRows) = ...
     MechanicalPower(MotoringRows) ./ ...
     InterpolatedEfficiency(MotoringRows);
@@ -1439,15 +1457,17 @@ ElectricalPower(GeneratingRows) = ...
 ElectricalPower(~NonzeroPowerRows) = ...
     InterpolatedLossPower(~NonzeroPowerRows);
 
-MotoringMechanicalPower = max(MechanicalPower,0);
-GeneratingMechanicalPower = max(-MechanicalPower,0);
-MotoringZeroPowerRows = ~NonzeroPowerRows & TorqueNm > 0;
+MotoringMechanicalPower = zeros(size(MechanicalPower));
+MotoringMechanicalPower(MotoringRows) = ...
+    max(MechanicalPower(MotoringRows),0);
+GeneratingMechanicalPower = zeros(size(MechanicalPower));
+GeneratingMechanicalPower(GeneratingRows) = ...
+    max(-MechanicalPower(GeneratingRows),0);
 MotoringElectricalPower = zeros(size(ElectricalPower));
 MotoringElectricalPower(MotoringRows) = ElectricalPower(MotoringRows);
-MotoringElectricalPower(MotoringZeroPowerRows) = ...
-    InterpolatedLossPower(MotoringZeroPowerRows);
 GeneratingElectricalPower = zeros(size(ElectricalPower));
-GeneratingElectricalPower(GeneratingRows) = -ElectricalPower(GeneratingRows);
+GeneratingElectricalPower(GeneratingRows & NonzeroPowerRows) = ...
+    -ElectricalPower(GeneratingRows & NonzeroPowerRows);
 MotoringMechanicalEnergy = trapz(Time,MotoringMechanicalPower);
 MotoringElectricalEnergy = trapz(Time,MotoringElectricalPower);
 GeneratingMechanicalInputEnergy = trapz(Time,GeneratingMechanicalPower);
@@ -1456,11 +1476,8 @@ MotoringLossPower = zeros(size(InterpolatedLossPower));
 MotoringLossPower(TorqueNm > 0) = InterpolatedLossPower(TorqueNm > 0);
 RegenerationLossPower = zeros(size(InterpolatedLossPower));
 RegenerationLossPower(TorqueNm < 0) = InterpolatedLossPower(TorqueNm < 0);
-IdleLossPower = zeros(size(InterpolatedLossPower));
-IdleLossPower(TorqueNm == 0) = InterpolatedLossPower(TorqueNm == 0);
 MotoringLossEnergyJ = trapz(Time,MotoringLossPower);
 RegenerationLossEnergyJ = trapz(Time,RegenerationLossPower);
-IdleLossEnergyJ = trapz(Time,IdleLossPower);
 if MotoringElectricalEnergy > 0
     MotoringEfficiency = ...
         MotoringMechanicalEnergy/MotoringElectricalEnergy;
@@ -1476,6 +1493,8 @@ end
 
 LossEnergyJ = trapz(Time,InterpolatedLossPower);
 
+%% Assemble Drive-Cycle Results
+
 DutyCycleResults = struct(...
     'MotoringEfficiency',MotoringEfficiency,...
     'RegenerationEfficiency',RegenerationEfficiency,...
@@ -1485,7 +1504,6 @@ DutyCycleResults = struct(...
     'RegenerationElectricalOutputEnergyJ',GeneratingElectricalOutputEnergy,...
     'MotoringLossEnergyJ',MotoringLossEnergyJ,...
     'RegenerationLossEnergyJ',RegenerationLossEnergyJ,...
-    'IdleLossEnergyJ',IdleLossEnergyJ,...
     'LossEnergyJ',LossEnergyJ,...
     'LossEnergyKWh',LossEnergyJ/3.6e6,...
     'OutsideMapCount',nnz(OutsideMapRows),...
@@ -1501,7 +1519,6 @@ DutyCycleResults = struct(...
         InterpolatedLossPower,...
         MotoringLossPower,...
         RegenerationLossPower,...
-        IdleLossPower,...
         OutsideMapRows,...
         'VariableNames',{...
         'Time',...
@@ -1513,8 +1530,9 @@ DutyCycleResults = struct(...
         'TotalLossW',...
         'MotoringLossW',...
         'RegenerationLossW',...
-        'IdleLossW',...
         'OutsideMap'}));
+
+%% Plot Drive-Cycle Efficiency
 
 if DutyCycleConfiguration.PlotEfficiencyOverTime
     DutyCycleFigure = findobj(...
