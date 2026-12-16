@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+  <rect width="900" height="500" rx="24" fill="#eef2f7"/>
+  <rect x="30" y="28" width="840" height="444" rx="18" fill="#ffffff" stroke="#d8e0ea" stroke-width="2"/>
+  <rect x="30" y="28" width="840" height="74" rx="18" fill="#183a5a"/>
+  <rect x="30" y="84" width="840" height="18" fill="#183a5a"/>
+  <text x="58" y="73" fill="#ffffff" font-family="Segoe UI,Arial" font-size="24" font-weight="700">Electric Machine Performance</text>
+  <rect x="660" y="44" width="180" height="38" rx="19" fill="#235f91"/>
+  <text x="750" y="69" text-anchor="middle" fill="#a9cdf1" font-family="Segoe UI,Arial" font-size="12" font-weight="700" letter-spacing="1">PERFORMANCE MAPPING</text>
+  <rect x="52" y="118" width="796" height="38" rx="8" fill="#f4f7fb"/>
+  <g font-family="Segoe UI,Arial" font-size="14" font-weight="600">
+    <rect x="52" y="118" width="148" height="38" rx="8" fill="#1f7ac0"/>
+    <text x="126" y="143" text-anchor="middle" fill="#ffffff">Electromagnetic</text>
+    <text x="280" y="143" text-anchor="middle" fill="#45566a">Duty cycle</text>
+    <text x="432" y="143" text-anchor="middle" fill="#45566a">Output data</text>
+    <text x="584" y="143" text-anchor="middle" fill="#45566a">Input files</text>
+  </g>
+  <rect x="52" y="170" width="345" height="266" rx="12" fill="#ffffff" stroke="#d8e0ea" stroke-width="2"/>
+  <text x="72" y="198" fill="#183a5a" font-family="Segoe UI,Arial" font-size="16" font-weight="700">Machine configuration</text>
+  <rect x="72" y="214" width="145" height="82" rx="8" fill="#f3f6fa"/>
+  <rect x="232" y="214" width="145" height="82" rx="8" fill="#f3f6fa"/>
+  <text x="84" y="238" fill="#65758a" font-family="Segoe UI,Arial" font-size="11">DC bus voltage [V]</text>
+  <text x="84" y="270" fill="#183a5a" font-family="Segoe UI,Arial" font-size="20" font-weight="700">750</text>
+  <text x="244" y="238" fill="#65758a" font-family="Segoe UI,Arial" font-size="11">Topology</text>
+  <text x="244" y="270" fill="#183a5a" font-family="Segoe UI,Arial" font-size="20" font-weight="700">Hybrid</text>
+  <rect x="72" y="310" width="145" height="82" rx="8" fill="#f3f6fa"/>
+  <rect x="232" y="310" width="145" height="82" rx="8" fill="#f3f6fa"/>
+  <text x="84" y="334" fill="#65758a" font-family="Segoe UI,Arial" font-size="11">Peak current [A]</text>
+  <text x="84" y="366" fill="#183a5a" font-family="Segoe UI,Arial" font-size="20" font-weight="700">190</text>
+  <text x="244" y="334" fill="#65758a" font-family="Segoe UI,Arial" font-size="11">Field current [A]</text>
+  <text x="244" y="366" fill="#183a5a" font-family="Segoe UI,Arial" font-size="20" font-weight="700">6.4</text>
+  <rect x="411" y="170" width="437" height="266" rx="12" fill="#ffffff" stroke="#d8e0ea" stroke-width="2"/>
+  <text x="431" y="198" fill="#183a5a" font-family="Segoe UI,Arial" font-size="16" font-weight="700">Plot selection</text>
+  <g fill="#f3f6fa" stroke="#dde5ef">
+    <rect x="431" y="214" width="397" height="38" rx="7"/>
+    <rect x="431" y="258" width="397" height="38" rx="7"/>
+    <rect x="431" y="302" width="397" height="38" rx="7"/>
+    <rect x="431" y="346" width="397" height="38" rx="7"/>
+  </g>
+  <g fill="#65758a" font-family="Segoe UI,Arial" font-size="13">
+    <circle cx="449" cy="233" r="7" fill="#1f7ac0"/><text x="466" y="238" fill="#183a5a">Torque vs. speed</text>
+    <circle cx="449" cy="277" r="7" fill="#ffffff" stroke="#aeb9c7"/><text x="466" y="282" fill="#183a5a">Id-Iq torque map</text>
+    <circle cx="449" cy="321" r="7" fill="#ffffff" stroke="#aeb9c7"/><text x="466" y="326" fill="#183a5a">Operating points</text>
+    <circle cx="449" cy="365" r="7" fill="#1f7ac0"/><text x="466" y="370" fill="#183a5a">Efficiency map</text>
+  </g>
+  <rect x="431" y="398" width="397" height="22" rx="11" fill="#1f7ac0"/>
+  <text x="629" y="414" text-anchor="middle" fill="#ffffff" font-family="Segoe UI,Arial" font-size="12" font-weight="700">Run performance analysis</text>
+</svg>

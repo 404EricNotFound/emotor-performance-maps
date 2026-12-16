@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420">
+  <rect width="900" height="420" rx="24" fill="#eef2f7"/>
+  <text x="450" y="52" text-anchor="middle" fill="#183a5a" font-family="Segoe UI,Arial" font-size="24" font-weight="700">Calculation pipeline</text>
+  <g font-family="Segoe UI,Arial">
+    <g>
+      <rect x="28" y="100" width="150" height="100" rx="14" fill="#183a5a"/>
+      <text x="103" y="138" text-anchor="middle" fill="#a9cdf1" font-size="12" font-weight="700">INPUTS</text>
+      <text x="103" y="164" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Flux · Torque</text>
+      <text x="103" y="184" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Core · AC loss</text>
+    </g>
+    <path d="M178 150h55" stroke="#7e91a6" stroke-width="3" marker-end="url(#arrow)"/>
+    <g>
+      <rect x="233" y="100" width="150" height="100" rx="14" fill="#ffffff" stroke="#d4deea" stroke-width="2"/>
+      <text x="308" y="138" text-anchor="middle" fill="#65758a" font-size="12" font-weight="700">NORMALIZE</text>
+      <text x="308" y="164" text-anchor="middle" fill="#183a5a" font-size="14" font-weight="700">Coordinates</text>
+      <text x="308" y="184" text-anchor="middle" fill="#183a5a" font-size="14" font-weight="700">Duplicate points</text>
+    </g>
+    <path d="M383 150h55" stroke="#7e91a6" stroke-width="3" marker-end="url(#arrow)"/>
+    <g>
+      <rect x="438" y="100" width="150" height="100" rx="14" fill="#ffffff" stroke="#d4deea" stroke-width="2"/>
+      <text x="513" y="138" text-anchor="middle" fill="#65758a" font-size="12" font-weight="700">OPTIMIZE</text>
+      <text x="513" y="164" text-anchor="middle" fill="#183a5a" font-size="14" font-weight="700">fmincon SQP</text>
+      <text x="513" y="184" text-anchor="middle" fill="#183a5a" font-size="14" font-weight="700">Loss + limits</text>
+    </g>
+    <path d="M588 150h55" stroke="#7e91a6" stroke-width="3" marker-end="url(#arrow)"/>
+    <g>
+      <rect x="643" y="100" width="150" height="100" rx="14" fill="#1f7ac0"/>
+      <text x="718" y="138" text-anchor="middle" fill="#b9daf6" font-size="12" font-weight="700">DERIVE</text>
+      <text x="718" y="164" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Loss · voltage</text>
+      <text x="718" y="184" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">Efficiency</text>
+    </g>
+    <path d="M793 150h55" stroke="#7e91a6" stroke-width="3" marker-end="url(#arrow)"/>
+    <g>
+      <rect x="848" y="100" width="24" height="100" rx="12" fill="#2e7d32"/>
+    </g>
+  </g>
+  <g font-family="Segoe UI,Arial">
+    <rect x="125" y="260" width="650" height="98" rx="14" fill="#ffffff" stroke="#d4deea" stroke-width="2"/>
+    <text x="450" y="292" text-anchor="middle" fill="#183a5a" font-size="16" font-weight="700">Outputs</text>
+    <text x="450" y="322" text-anchor="middle" fill="#65758a" font-size="14">MATLAB figures  ·  MTPLT table  ·  torque/speed CSV  ·  WLTP duty-cycle CSV</text>
+  </g>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refX2="8" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 z" fill="#7e91a6"/>
+    </marker>
+  </defs>
+</svg>
