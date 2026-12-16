@@ -623,6 +623,7 @@ CachedTorqueEnvelopeSignature = [];
         function browsePath(~,~)
             if Row == 5
                 SelectedDirectory = uigetdir(Field.Value,DialogTitle);
+                figure(app);
                 if ~isequal(SelectedDirectory,0)
                     Field.Value = SelectedDirectory;
                 end
@@ -631,6 +632,7 @@ CachedTorqueEnvelopeSignature = [];
 
             [SelectedFile,SelectedDirectory] = uigetfile(...
                 {'*.csv','CSV files (*.csv)'},DialogTitle,Field.Value);
+            figure(app);
             if ~isequal(SelectedFile,0)
                 Field.Value = fullfile(SelectedDirectory,SelectedFile);
             end
