@@ -57,24 +57,27 @@ curve is included only when `IncludeGenerator` is enabled.
 Place the following Maxwell-exported CSV files in `data/maxwell/`:
 
 - `FluxMap.csv`: flux linkages `PsiD` and `PsiQ` as a function of current.
-- `TorqueMap.csv`: average torque as a function of current.
-- `CoreLossMap.csv`: iron losses (eddy current, excess, and hysteresis) as a
-  function of current and time.
+- `TorqueMap.csv`: average torque `AvgTorque` in Nm as a function of current.
+- `CoreLossMap.csv`: iron losses (`EddyCurrentLoss`, `ExcessLoss`, and
+  `HysteresisLoss`) in W as a function of current and time.
 - `motor-cad/ACLossMap.csv`: AC copper losses with either supported set of
   current coordinates and either `ACTotalLosses` or `AC_Loss_Total` columns.
   The default configuration uses the Motor-CAD Hybrid FEA reference
   conditions (2500 rpm, 20 °C) and applies the high-frequency Dowell
   correction when scaling losses.
 
+For the Maxwell maps, `Time` is in ms; `PsiD` and `PsiQ` in `FluxMap.csv` are
+in Wb. The loss columns in `CoreLossMap.csv` and the AC loss column in
+`ACLossMap.csv` must be in W.
+
 Each CSV map can specify its current coordinates as either `If`, `Id`, and
-`Iq`, or as `If`, `Is`, and `PhaseAdvance`. For the latter format, `Is` is the
-signed peak current and `PhaseAdvance` is in electrical degrees, measured from
-`+Iq` toward `-Id`; the code converts these values using
+`Iq` in A, or as `If` and `Is` in A with `PhaseAdvance` in electrical degrees.
+For the latter format, `Is` is the signed peak current and `PhaseAdvance` is
+measured from `+Iq` toward `-Id`; the code converts these values using
 `Id = -Is*sin(PhaseAdvance)` and `Iq = Is*cos(PhaseAdvance)`. Therefore, for a
 positive phase advance, a positive `Is` produces negative `Id`, while a negative
 `Is` produces positive `Id`. After conversion, the maps must contain matching
-`If`, `Id`, and `Iq` operating points. Column names and all other data units
-must be compatible with those expected by the code.
+`If`, `Id`, and `Iq` operating points.
 
 When the data points cover a complete Cartesian grid, the scripts use linear
 3-D gridded interpolants. For incomplete or irregular grids, they use natural
@@ -111,7 +114,8 @@ new calculation. The cache remains available while the app is open.
 
 The **Duty cycle** tab runs the WLTP Class 3 cycle from
 `data/drivecycle/WLTP_Class3_drive_cycle.csv`. It scales the cycle torque by
-the selected multiplier and automatically calculates or reuses the operating
+the selected multiplier. Its CSV columns must use `Time` in s, `Speed` in rpm,
+and `Torque` in Nm. The tab automatically calculates or reuses the operating
 point map before interpolation. The cycle summary reports motoring and
 regeneration efficiencies separately, along with losses attributed to
 motoring, regeneration, and the total. Operating mode is determined by torque
