@@ -68,12 +68,13 @@ Place the following Maxwell-exported CSV files in `data/maxwell/`:
 
 Each CSV map can specify its current coordinates as either `If`, `Id`, and
 `Iq`, or as `If`, `Is`, and `PhaseAdvance`. For the latter format, `Is` is the
-peak current and `PhaseAdvance` is in electrical degrees, measured from `+Iq`
-toward `-Id`; the code converts these values using
-`Id = -Is*sin(PhaseAdvance)` and `Iq = Is*cos(PhaseAdvance)`. After conversion,
-the maps must contain matching `If`, `Id`, and `Iq` operating points. Column
-names and all other data units must be compatible with those expected by the
-code.
+signed peak current and `PhaseAdvance` is in electrical degrees, measured from
+`+Iq` toward `-Id`; the code converts these values using
+`Id = -Is*sin(PhaseAdvance)` and `Iq = Is*cos(PhaseAdvance)`. Therefore, for a
+positive phase advance, a positive `Is` produces negative `Id`, while a negative
+`Is` produces positive `Id`. After conversion, the maps must contain matching
+`If`, `Id`, and `Iq` operating points. Column names and all other data units
+must be compatible with those expected by the code.
 
 When the data points cover a complete Cartesian grid, the scripts use linear
 3-D gridded interpolants. For incomplete or irregular grids, they use natural

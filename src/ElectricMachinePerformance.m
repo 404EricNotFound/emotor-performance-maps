@@ -1257,10 +1257,6 @@ for ColumnIndex = 1:numel(CurrentColumns)
 end
 
 if HasIsPhaseAdvance && ~HasIdIq
-    if any(Map.Is(isfinite(Map.Is)) < 0)
-        error('ElectricMachinePerformance:InvalidCurrentMap',...
-            '%s Is values must be nonnegative peak currents.',MapName)
-    end
     PhaseAdvanceRadians = deg2rad(Map.PhaseAdvance);
     Map.Id = -Map.Is .* sin(PhaseAdvanceRadians);
     Map.Iq = Map.Is .* cos(PhaseAdvanceRadians);
