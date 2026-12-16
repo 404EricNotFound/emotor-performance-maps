@@ -363,8 +363,8 @@ else
         Map.Id,...
         Map.Iq,...
         Values,...
-        'natural','none');
-    fprintf('Using natural scattered interpolants (%d map points)\n',...
+        'linear','none');
+    fprintf('Using linear scattered interpolants (%d map points)\n',...
         height(Map))
 end
 
@@ -1259,6 +1259,9 @@ if HasIsPhaseAdvance && ~HasIdIq
     PhaseAdvanceRadians = deg2rad(Map.PhaseAdvance);
     Map.Id = -Map.Is .* sin(PhaseAdvanceRadians);
     Map.Iq = Map.Is .* cos(PhaseAdvanceRadians);
+    CoordinateZeroTolerance = 32*eps(max(abs(Map.Is),1));
+    Map.Id(abs(Map.Id) <= CoordinateZeroTolerance) = 0;
+    Map.Iq(abs(Map.Iq) <= CoordinateZeroTolerance) = 0;
 end
 
 ValidCoordinates = ...

@@ -80,8 +80,10 @@ positive phase advance, a positive `Is` produces negative `Id`, while a negative
 `If`, `Id`, and `Iq` operating points.
 
 When the data points cover a complete Cartesian grid, the scripts use linear
-3-D gridded interpolants. For incomplete or irregular grids, they use natural
-scattered interpolation instead.
+3-D gridded interpolants. For incomplete or irregular grids, they use linear
+scattered interpolation. Repeated points that map to identical `If`, `Id`,
+and `Iq` coordinates are averaged; for example, zero `Is` at different phase
+advances represents the same physical current point.
 
 ## Configuration
 
